@@ -1,0 +1,26 @@
+# 단일 파일 무시
+# secret.txt
+
+# 특정 폴더 전체 무시
+# logs/
+.pipeline_tmp/
+json_structure/
+data/
+
+# 확장자로 무시
+# *.log
+
+# 하위 모든 .pyc 무시
+# *.pyc
+
+# 환경변수 파일 무시
+# .env
+.env
+.env.*
+!.env.example    
+
+
+# 특정 경로 무시
+# config/settings.local.yaml
+
+

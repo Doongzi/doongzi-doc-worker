@@ -1,0 +1,21 @@
+# OCR Worker (GPU)
+# torch, paddlepaddle-gpu는 Dockerfile에서 별도 인덱스로 설치
+
+numpy==2.4.1
+opencv-python-headless==4.11.0.86
+Pillow==10.4.0
+PyMuPDF==1.27.1
+tqdm==4.67.3
+
+paddleocr==3.4.0
+paddlex==3.4.2
+PyYAML==6.0.2
+
+surya-ocr==0.17.1
+transformers>=4.56.1,<5
+
+# Worker
+celery==5.4.0
+redis==5.2.1
+boto3>=1.34.0
+psycopg2-binary>=2.9.9

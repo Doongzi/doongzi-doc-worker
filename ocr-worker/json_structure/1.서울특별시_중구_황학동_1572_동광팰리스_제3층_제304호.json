@@ -1,0 +1,2809 @@
+{
+  "document_id": "doc_1_서울특별시_중구_황학동_1572_동광팰리스_제3층_제304호",
+  "source_merged_dir": "/app/.pipeline_tmp/run_t1mriqn6/merged",
+  "sections": [
+    {
+      "section": {
+        "name": "표제부(1동의 건물의 표시)",
+        "raw_section_text": "丑 제 부 ] ( 1동의 건물의 표시 )"
+      },
+      "columns": [
+        "표시번호",
+        "접수",
+        "소재지번,건물명칭 및 번호",
+        "건물내역",
+        "등기원인 및 기타사항"
+      ],
+      "raw_header_texts": [
+        "표시번호",
+        "접수",
+        "소재지번,건물명칭 및 번호",
+        "건물 내역",
+        "등기원인 및 기타사항"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "row_status": "active",
+          "source": {
+            "page_index": 0,
+            "table_index": 0,
+            "cell_indices": [
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "data": {
+            "표시번호": {
+              "text_all": "1",
+              "text_active": "1",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2018년5월21일",
+              "text_active": "2018년5월21일",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "소재지번,건물명칭 및 번호": {
+              "text_all": "서울특별시 중구 황학동\n1572\n동광팰리스\n[도로명주소]\n서울특별시 중구 난계로17길\n16",
+              "text_active": "서울특별시 중구 황학동\n1572\n동광팰리스\n[도로명주소]\n서울특별시 중구 난계로17길\n16",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "건물내역": {
+              "text_all": "철근콘크리트구조\n(철근)콘크리트지붕 14층\n아파트 및 오피스텔\n지1층 195.37㎡\n6층 174.69 m²\n1층 100.48 m²\n7층 161.8m²\n1층 16.8 m²\n8층 161.8m²\n2층 173.66m²\n9층 161.8m²\n3층 141.79㎡\n10층 161.8㎡\n3층 <math>28.4\\,\\mathrm{m}^2</math>\n11층 161.8m²\n4층 141.79m²\n12층 161.8㎡\n4층 28.4 m²\n13층 161.8m²\n5층 174.69 m²\n14층 161.8m²",
+              "text_active": "철근콘크리트구조\n(철근)콘크리트지붕 14층\n아파트 및 오피스텔\n지1층 195.37㎡\n6층 174.69 m²\n1층 100.48 m²\n7층 161.8m²\n1층 16.8 m²\n8층 161.8m²\n2층 173.66m²\n9층 161.8m²\n3층 141.79㎡\n10층 161.8㎡\n3층 <math>28.4\\,\\mathrm{m}^2</math>\n11층 161.8m²\n4층 141.79m²\n12층 161.8㎡\n4층 28.4 m²\n13층 161.8m²\n5층 174.69 m²\n14층 161.8m²",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인 및 기타사항": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "section": {
+        "name": "표제부(대지권의 목적인 토지의 표시)",
+        "raw_section_text": "( 대지권의 목적인 토지의 표시 )"
+      },
+      "columns": [
+        "표시번호",
+        "소재지번",
+        "지목",
+        "면적",
+        "등기원인 및 기타사항"
+      ],
+      "raw_header_texts": [
+        "표시번호",
+        "소 재 지 번",
+        "지 목",
+        "면적",
+        "등기원인 및 기타사항"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "row_status": "active",
+          "source": {
+            "page_index": 0,
+            "table_index": 0,
+            "cell_indices": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ]
+          },
+          "data": {
+            "표시번호": {
+              "text_all": "1",
+              "text_active": "1",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "소재지번": {
+              "text_all": "1. 서울특별시 중구 황학동 1572",
+              "text_active": "1. 서울특별시 중구 황학동 1572",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "지목": {
+              "text_all": "대",
+              "text_active": "대",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "면적": {
+              "text_all": "<math>371 \\, \\text{m}^2</math>",
+              "text_active": "<math>371 \\, \\text{m}^2</math>",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인 및 기타사항": {
+              "text_all": "2018년5월21일 등기",
+              "text_active": "2018년5월21일 등기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "section": {
+        "name": "표제부(전유부분의 건물의 표시)",
+        "raw_section_text": "丑 제 부 ] ( 전유부분의 건물의 표시 )"
+      },
+      "columns": [
+        "표시번호",
+        "접수",
+        "건물번호",
+        "건물내역",
+        "등기원인 및 기타사항"
+      ],
+      "raw_header_texts": [
+        "표시번호",
+        "접수",
+        "건물 번호",
+        "건물 내역",
+        "등기원인 및 기타사항"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "row_status": "active",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "data": {
+            "표시번호": {
+              "text_all": "1",
+              "text_active": "1",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2018년5월21일",
+              "text_active": "2018년5월21일",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "건물번호": {
+              "text_all": "제3층 제304호",
+              "text_active": "제3층 제304호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "건물내역": {
+              "text_all": "철근콘크리트구조\n<math>35.94\\,\\mathrm{m}^2</math>",
+              "text_active": "철근콘크리트구조\n<math>35.94\\,\\mathrm{m}^2</math>",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인 및 기타사항": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "section": {
+        "name": "표제부(대지권의 표시)",
+        "raw_section_text": "( 대지권의 표시 )"
+      },
+      "columns": [
+        "표시번호",
+        "대지권종류",
+        "대지권비율",
+        "등기원인 및 기타사항"
+      ],
+      "raw_header_texts": [
+        "표시번호",
+        "대지권종류",
+        "대지권비율",
+        "등기원인 및 기타사항"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "row_status": "active",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              16,
+              17,
+              18,
+              19
+            ]
+          },
+          "data": {
+            "표시번호": {
+              "text_all": "1",
+              "text_active": "1",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "대지권종류": {
+              "text_all": "1 소유권대지권",
+              "text_active": "1 소유권대지권",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "대지권비율": {
+              "text_all": "371분의 8.70",
+              "text_active": "371분의 8.70",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인 및 기타사항": {
+              "text_all": "2018년5월21일 대지권\n2018년5월21일 등기",
+              "text_active": "2018년5월21일 대지권\n2018년5월21일 등기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 1,
+          "row_status": "canceled",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              20,
+              21,
+              22,
+              23
+            ]
+          },
+          "data": {
+            "표시번호": {
+              "text_all": "2",
+              "text_active": "",
+              "text_canceled": "2",
+              "canceled": true
+            },
+            "대지권종류": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "대지권비율": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인 및 기타사항": {
+              "text_all": "별도등기 있음\n1토지(을구 8번 근저당권 설정 등기)\n2018년5월21일 등가",
+              "text_active": "",
+              "text_canceled": "별도등기 있음\n1토지(을구 8번 근저당권 설정 등기)\n2018년5월21일 등가",
+              "canceled": true
+            }
+          }
+        },
+        {
+          "row_index": 2,
+          "row_status": "active",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              24,
+              25,
+              26,
+              27
+            ]
+          },
+          "data": {
+            "표시번호": {
+              "text_all": "3",
+              "text_active": "3",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "대지권종류": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "대지권비율": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인 및 기타사항": {
+              "text_all": "2번 별도등기 말소\n2018년5월29일 등기",
+              "text_active": "2번 별도등기 말소\n2018년5월29일 등기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "section": {
+        "name": "갑구(소유권에 관한 사항)",
+        "raw_section_text": "갑 구 ] (소유권에 관한 사항)"
+      },
+      "columns": [
+        "순위번호",
+        "등기목적",
+        "접수",
+        "등기원인",
+        "권리자 및 기타사항"
+      ],
+      "raw_header_texts": [
+        "순위번호",
+        "등 기 목 적",
+        "접수",
+        "등 기 원 인",
+        "권리자 및 기타사항"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "row_status": "active",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              34,
+              35,
+              36,
+              37,
+              38
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "1",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "소유권보존",
+              "text_active": "소유권보존",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2018년5월21일\n제20296호",
+              "text_active": "2018년5월21일\n제20296호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "소유자 주식회사동광디에스 110111-1812448\n경기도 하남시 미사강변한강로 60, 106동\n2002호 (선동,미사강변2차푸르지오)",
+              "text_active": "소유자 주식회사동광디에스 110111-1812448\n경기도 하남시 미사강변한강로 60, 106동\n2002호 (선동,미사강변2차푸르지오)",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 1,
+          "row_status": "active",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              39,
+              40,
+              41,
+              42,
+              43
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "2",
+              "text_active": "2",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "소유권이전",
+              "text_active": "소유권이전",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2018년7월6일\n제26788호",
+              "text_active": "2018년7월6일\n제26788호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "2018년6월10일\n매매",
+              "text_active": "2018년6월10일\n매매",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "소유자 최영숙 621105-*****\n서울특별시 강서구 양천로75길 57, 103동\n201호 (염창동,현대아파트)\n거래가액 금250,000,000원",
+              "text_active": "소유자 최영숙 621105-*****\n서울특별시 강서구 양천로75길 57, 103동\n201호 (염창동,현대아파트)\n거래가액 금250,000,000원",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 2,
+          "row_status": "active",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              44,
+              45,
+              46,
+              47,
+              48
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "3",
+              "text_active": "3",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "가압류",
+              "text_active": "가압류",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2024년5월16일\n제18535호",
+              "text_active": "2024년5월16일\n제18535호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "2024년5월16일\n서울북부지방법\n원의 가압류\n결정(2024카단2\n2033)",
+              "text_active": "2024년5월16일\n서울북부지방법\n원의 가압류\n결정(2024카단2\n2033)",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "청구금액 금69,700,726 원\n채권자 수협은행 244235-0009895\n서울 송파구 오금로 62 (신천동,\n수협중앙회빌딩)\n(수유동지점)",
+              "text_active": "청구금액 금69,700,726 원\n채권자 수협은행 244235-0009895\n서울 송파구 오금로 62 (신천동,\n수협중앙회빌딩)\n(수유동지점)",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 3,
+          "row_status": "active",
+          "source": {
+            "page_index": 1,
+            "table_index": 0,
+            "cell_indices": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              49,
+              50,
+              51,
+              52,
+              53
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "4",
+              "text_active": "4",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "강제경매개시결정",
+              "text_active": "강제경매개시결정",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2025년3월31일\n제1361874호",
+              "text_active": "2025년3월31일\n제1361874호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "2025년3월28일\n서울중앙지방법\n원의\n강제경매개시결\n정(2025타경102\n542)",
+              "text_active": "2025년3월28일\n서울중앙지방법\n원의\n강제경매개시결\n정(2025타경102\n542)",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "채권자 한국주택금융공사 110171-0029402\n부산 남구 문현금융로 40 (문현동,\n부산국제금융센터)\n(수도권서부종합금융센터)",
+              "text_active": "채권자 한국주택금융공사 110171-0029402\n부산 남구 문현금융로 40 (문현동,\n부산국제금융센터)\n(수도권서부종합금융센터)",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 4,
+          "row_status": "active",
+          "source": {
+            "page_index": 2,
+            "table_index": 0,
+            "cell_indices": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "5",
+              "text_active": "5",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "압류",
+              "text_active": "압류",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2025년5월21일\n제2459593호",
+              "text_active": "2025년5월21일\n제2459593호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "2025년5월19일\n압류(징세과-티\n30550)",
+              "text_active": "2025년5월19일\n압류(징세과-티\n30550)",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "권리자 국\n처분청 동고양세무서장",
+              "text_active": "권리자 국\n처분청 동고양세무서장",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "section": {
+        "name": "을구(소유권 이외의 권리에 관한 사항)",
+        "raw_section_text": "을 구 ] (소유권 이외의 권리에 관한 사항)"
+      },
+      "columns": [
+        "순위번호",
+        "등기목적",
+        "접수",
+        "등기원인",
+        "권리자 및 기타사항"
+      ],
+      "raw_header_texts": [
+        "순위번호",
+        "등 기 목 적",
+        "접수",
+        "등 기 원 인",
+        "권리자 및 기타사항"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "row_status": "canceled",
+          "source": {
+            "page_index": 2,
+            "table_index": 0,
+            "cell_indices": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "등기목적": {
+              "text_all": "근저당권설정",
+              "text_active": "",
+              "text_canceled": "근저당권설정",
+              "canceled": true
+            },
+            "접수": {
+              "text_all": "2018년5월29일\n제21407호",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호",
+              "canceled": true
+            },
+            "등기원인": {
+              "text_all": "2018년5월29일\n추가설정계약",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n추가설정계약",
+              "canceled": true
+            },
+            "권리자 및 기타사항": {
+              "text_all": "채권최고액 급4,800,000,000원\n채무자 주식회사동광디에스\n경기도 하남시 미사강변한강로 60, 106동\n2002호 (선동,미사강변2차푸르지오)\n근저당권자 남서울농업협동조합\n114636-0000288\n서울특별시 서초구 양재동 5-10\n(서이지점)\n공동담보목록 제2018-157호",
+              "text_active": "",
+              "text_canceled": "채권최고액 급4,800,000,000원\n채무자 주식회사동광디에스\n경기도 하남시 미사강변한강로 60, 106동\n2002호 (선동,미사강변2차푸르지오)\n근저당권자 남서울농업협동조합\n114636-0000288\n서울특별시 서초구 양재동 5-10\n(서이지점)\n공동담보목록 제2018-157호",
+              "canceled": true
+            }
+          }
+        },
+        {
+          "row_index": 1,
+          "row_status": "active",
+          "source": {
+            "page_index": 2,
+            "table_index": 0,
+            "cell_indices": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "2",
+              "text_active": "2",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "1번근저당권설정등\n기말소",
+              "text_active": "1번근저당권설정등\n기말소",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2018년7월13일\n제27566호",
+              "text_active": "2018년7월13일\n제27566호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "2018년7월12일\n일부포기",
+              "text_active": "2018년7월12일\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 2,
+          "row_status": "active",
+          "source": {
+            "page_index": 2,
+            "table_index": 0,
+            "cell_indices": [
+              31,
+              32,
+              33,
+              34,
+              35
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "3",
+              "text_active": "3",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "주택임차권",
+              "text_active": "주택임차권",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "2024년7월2일\n제24426호",
+              "text_active": "2024년7월2일\n제24426호",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "2024년6월27일\n서울중앙지방법\n원의\n임차권등기명령\n(2024카임462)",
+              "text_active": "2024년6월27일\n서울중앙지방법\n원의\n임차권등기명령\n(2024카임462)",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "임차보증금 금283,000,000원\n범 위 3층 304호 전부\n임대차계약일자 2022년7월24일\n주민등록일자 2022년8월26일\n점유개시일자 2022년8월26일\n확정일자 2022년7월25일\n임차권자 이민지 961121-*****\n서울특별시 중구 난계로17길 16,\n304호(황학동, 동광팰리스)",
+              "text_active": "임차보증금 금283,000,000원\n범 위 3층 304호 전부\n임대차계약일자 2022년7월24일\n주민등록일자 2022년8월26일\n점유개시일자 2022년8월26일\n확정일자 2022년7월25일\n임차권자 이민지 961121-*****\n서울특별시 중구 난계로17길 16,\n304호(황학동, 동광팰리스)",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 3,
+          "row_status": "active",
+          "source": {
+            "page_index": 2,
+            "table_index": 0,
+            "cell_indices": [
+              36,
+              37,
+              38,
+              39,
+              40
+            ]
+          },
+          "data": {
+            "순위번호": {
+              "text_all": "3-1",
+              "text_active": "3-1",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기목적": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "접수": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "등기원인": {
+              "text_all": "",
+              "text_active": "",
+              "text_canceled": "",
+              "canceled": false
+            },
+            "권리자 및 기타사항": {
+              "text_all": "3번 등기는 건물만에 관한 것임\n2024년7월2일 부기",
+              "text_active": "3번 등기는 건물만에 관한 것임\n2024년7월2일 부기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "section": {
+        "name": "공동담보목록",
+        "raw_section_text": "【 공동담보목록 】"
+      },
+      "columns": [
+        "일련번호",
+        "부동산에 관한 권리의 표시",
+        "관할등기소명",
+        "순위번호",
+        "기타사항/생성원인",
+        "기타사항/변경소멸"
+      ],
+      "raw_header_texts": [
+        "일련번호",
+        "부동산에 관한 권리의 표시",
+        "관할등기소명",
+        "순위번호",
+        "기 타 사 항",
+        "생성원인",
+        "변경/소멸"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[토지] 서울특별시 중구 황학동 1572",
+              "text_active": "",
+              "text_canceled": "[토지] 서울특별시 중구 황학동 1572",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "8",
+              "text_active": "",
+              "text_canceled": "8",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년5월29일\n제21408호\n해지",
+              "text_active": "2018년5월29일\n제21408호\n해지",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 1,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "2",
+              "text_active": "",
+              "text_canceled": "2",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[토지] 서울특별시 중구 황학동 1665",
+              "text_active": "",
+              "text_canceled": "[토지] 서울특별시 중구 황학동 1665",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "5",
+              "text_active": "",
+              "text_canceled": "5",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년5월29일\n제21408호\n해지",
+              "text_active": "2018년5월29일\n제21408호\n해지",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 2,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "3",
+              "text_active": "",
+              "text_canceled": "3",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제2층 제201호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제2층 제201호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년9월20일\n제36436호\n일부포기",
+              "text_active": "2018년9월20일\n제36436호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 3,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "4",
+              "text_active": "",
+              "text_canceled": "4",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제2층 제204호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제2층 제204호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년12월21일\n제49586호\n일부포기",
+              "text_active": "2018년12월21일\n제49586호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 4,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              34,
+              35,
+              36,
+              37,
+              38,
+              39
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "5",
+              "text_active": "",
+              "text_canceled": "5",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제3층 제301호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제3층 제301호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년12월17일\n제48987호\n일부포기",
+              "text_active": "2018년12월17일\n제48987호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 5,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              40,
+              41,
+              42,
+              43,
+              44,
+              45
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "6",
+              "text_active": "",
+              "text_canceled": "6",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제3층 제302호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제3층 제302호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2019년10월28일\n제35530호\n해지",
+              "text_active": "2019년10월28일\n제35530호\n해지",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 6,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              46,
+              47,
+              48,
+              49,
+              50,
+              51
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "7",
+              "text_active": "",
+              "text_canceled": "7",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제3층 제304호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제3층 제304호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월13일\n제27566호\n일부포기",
+              "text_active": "2018년7월13일\n제27566호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 7,
+          "row_status": "partial",
+          "source": {
+            "page_index": 3,
+            "table_index": 0,
+            "cell_indices": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "8",
+              "text_active": "",
+              "text_canceled": "8",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제4층 제401호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제4층 제401호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월29일\n제25352호\n일부포기",
+              "text_active": "2018년6월29일\n제25352호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 8,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "9",
+              "text_active": "",
+              "text_canceled": "9",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제4층 제402호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제4층 제402호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2019년9월3일\n제29418호\n일부포기",
+              "text_active": "2019년9월3일\n제29418호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 9,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              19,
+              20,
+              21,
+              22,
+              23,
+              24
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>10</del>",
+              "text_active": "",
+              "text_canceled": "<del>10</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제5층 제501호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제5층 제501호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월16일\n제27695호\n일부포기",
+              "text_active": "2018년7월16일\n제27695호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 10,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "11",
+              "text_active": "",
+              "text_canceled": "11",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제5층 제502호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제5층 제502호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2019년9월3일\n제29418호\n일부포기",
+              "text_active": "2019년9월3일\n제29418호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 11,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              31,
+              32,
+              33,
+              34,
+              35,
+              36
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<math>\\frac{12}{12}</math>",
+              "text_active": "",
+              "text_canceled": "<math>\\frac{12}{12}</math>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제5층 제504호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제5층 제504호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년8월20일\n제32154호\n일부포기",
+              "text_active": "2018년8월20일\n제32154호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 12,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              37,
+              38,
+              39,
+              40,
+              41,
+              42
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>13</del>",
+              "text_active": "",
+              "text_canceled": "<del>13</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제6층 제602호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제6층 제602호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월18일\n제23707호\n일부포기",
+              "text_active": "2018년6월18일\n제23707호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 13,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              43,
+              44,
+              45,
+              46,
+              47,
+              48
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>14</del>",
+              "text_active": "",
+              "text_canceled": "<del>14</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제6층 제604호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제6층 제604호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월15일\n제23482호\n일부포기",
+              "text_active": "2018년6월15일\n제23482호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 14,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>15</del>",
+              "text_active": "",
+              "text_canceled": "<del>15</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제701호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제701호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월20일\n제28407호\n일부포기",
+              "text_active": "2018년7월20일\n제28407호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 15,
+          "row_status": "partial",
+          "source": {
+            "page_index": 4,
+            "table_index": 0,
+            "cell_indices": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>16</del>",
+              "text_active": "",
+              "text_canceled": "<del>16</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제702호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제702호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월27일\n제24944호\n일부포기",
+              "text_active": "2018년6월27일\n제24944호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 16,
+          "row_status": "partial",
+          "source": {
+            "page_index": 5,
+            "table_index": 0,
+            "cell_indices": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<math>\\frac{17}{17}</math>",
+              "text_active": "",
+              "text_canceled": "<math>\\frac{17}{17}</math>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제703호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제703호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월19일\n제23919호\n일부포기",
+              "text_active": "2018년6월19일\n제23919호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 17,
+          "row_status": "partial",
+          "source": {
+            "page_index": 5,
+            "table_index": 0,
+            "cell_indices": [
+              19,
+              20,
+              21,
+              22,
+              23,
+              24
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>18</del>",
+              "text_active": "",
+              "text_canceled": "<del>18</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제705호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제7층 제705호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월24일\n제28712호\n일부포기",
+              "text_active": "2018년7월24일\n제28712호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 18,
+          "row_status": "partial",
+          "source": {
+            "page_index": 5,
+            "table_index": 0,
+            "cell_indices": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>19</del>",
+              "text_active": "",
+              "text_canceled": "<del>19</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제8층 제801호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제8층 제801호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월22일\n제24498호\n일부포기",
+              "text_active": "2018년6월22일\n제24498호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 19,
+          "row_status": "partial",
+          "source": {
+            "page_index": 5,
+            "table_index": 0,
+            "cell_indices": [
+              31,
+              32,
+              33,
+              34,
+              35,
+              36
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>20</del>",
+              "text_active": "",
+              "text_canceled": "<del>20</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제8층 제803호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제8층 제803호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월19일\n제23919호\n일부포기",
+              "text_active": "2018년6월19일\n제23919호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 20,
+          "row_status": "partial",
+          "source": {
+            "page_index": 5,
+            "table_index": 0,
+            "cell_indices": [
+              37,
+              38,
+              39,
+              40,
+              41,
+              42
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "21",
+              "text_active": "",
+              "text_canceled": "21",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제8층 제805호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제8층 제805호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "+",
+              "text_active": "+",
+              "text_canceled": "",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년8월13일\n제31152호\n일부포기",
+              "text_active": "2018년8월13일\n제31152호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 21,
+          "row_status": "partial",
+          "source": {
+            "page_index": 5,
+            "table_index": 0,
+            "cell_indices": [
+              43,
+              44,
+              45,
+              46,
+              47,
+              48
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "22",
+              "text_active": "",
+              "text_canceled": "22",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제9층 제901호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제9층 제901호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월11일\n제23072호\n일부포기",
+              "text_active": "2018년6월11일\n제23072호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 22,
+          "row_status": "partial",
+          "source": {
+            "page_index": 5,
+            "table_index": 0,
+            "cell_indices": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>23</del>",
+              "text_active": "",
+              "text_canceled": "<del>23</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제9층 제903호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제9층 제903호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "+",
+              "text_active": "+",
+              "text_canceled": "",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월4일\n제22261호\n일부포기",
+              "text_active": "2018년6월4일\n제22261호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 23,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "24",
+              "text_active": "",
+              "text_canceled": "24",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제9층 제905호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제9층 제905호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월29일\n제25352호\n일부포기",
+              "text_active": "2018년6월29일\n제25352호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 24,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<math>\\frac{25}{25}</math>",
+              "text_active": "",
+              "text_canceled": "<math>\\frac{25}{25}</math>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제10층 제1001호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제10층 제1001호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월24일\n제28712호\n일부포기",
+              "text_active": "2018년7월24일\n제28712호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 25,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              19,
+              20,
+              21,
+              22,
+              23,
+              24
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "<del>26</del>",
+              "text_active": "",
+              "text_canceled": "<del>26</del>",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제10층 제1002호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제10층 제1002호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "<del>2018년5월29일</del>\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "<del>2018년5월29일</del>\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월18일\n제23876호\n일부포기",
+              "text_active": "2018년6월18일\n제23876호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 26,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "27",
+              "text_active": "",
+              "text_canceled": "27",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제10층 제1005호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제10층 제1005호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월19일\n제23919호\n일부포기",
+              "text_active": "2018년6월19일\n제23919호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 27,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              31,
+              32,
+              33,
+              34,
+              35,
+              36
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "28",
+              "text_active": "",
+              "text_canceled": "28",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제11층 제1103호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제11층 제1103호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "<del>2018년5월29일</del>\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "<del>2018년5월29일</del>\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월18일\n제23707호\n일부포기",
+              "text_active": "2018년6월18일\n제23707호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 28,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              37,
+              38,
+              39,
+              40,
+              41,
+              42
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "29",
+              "text_active": "",
+              "text_canceled": "29",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제11층 제1104호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제11층 제1104호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월1일\n제22110호\n일부포기",
+              "text_active": "2018년6월1일\n제22110호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 29,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              43,
+              44,
+              45,
+              46,
+              47,
+              48
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "30",
+              "text_active": "",
+              "text_canceled": "30",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제11층 제1105호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제11층 제1105호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년8월1일\n제29924호\n일부포기",
+              "text_active": "2018년8월1일\n제29924호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 30,
+          "row_status": "partial",
+          "source": {
+            "page_index": 6,
+            "table_index": 0,
+            "cell_indices": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "31",
+              "text_active": "",
+              "text_canceled": "31",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제12층 제1204호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제12층 제1204호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월4일\n제22261호\n일부포기",
+              "text_active": "2018년6월4일\n제22261호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 31,
+          "row_status": "partial",
+          "source": {
+            "page_index": 7,
+            "table_index": 0,
+            "cell_indices": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "32",
+              "text_active": "",
+              "text_canceled": "32",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제12층 제1205호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제12층 제1205호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "4",
+              "text_active": "",
+              "text_canceled": "4",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n위하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n위하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월21일\n제24225호\n일부포기",
+              "text_active": "2018년6월21일\n제24225호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 32,
+          "row_status": "partial",
+          "source": {
+            "page_index": 7,
+            "table_index": 0,
+            "cell_indices": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "33",
+              "text_active": "",
+              "text_canceled": "33",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제13층 제1301호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제13층 제1301호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n위하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n위하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월3일\n제26149호\n일부포기",
+              "text_active": "2018년7월3일\n제26149호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 33,
+          "row_status": "partial",
+          "source": {
+            "page_index": 7,
+            "table_index": 0,
+            "cell_indices": [
+              19,
+              20,
+              21,
+              22,
+              23,
+              24
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "34",
+              "text_active": "",
+              "text_canceled": "34",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제14층 제1403호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제14층 제1403호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월3일\n제26149호\n일부포기",
+              "text_active": "2018년7월3일\n제26149호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 34,
+          "row_status": "partial",
+          "source": {
+            "page_index": 7,
+            "table_index": 0,
+            "cell_indices": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "35",
+              "text_active": "",
+              "text_canceled": "35",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제14층 제1405호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제14층 제1405호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년7월19일\n제28275호\n일부포기",
+              "text_active": "2018년7월19일\n제28275호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        },
+        {
+          "row_index": 35,
+          "row_status": "partial",
+          "source": {
+            "page_index": 7,
+            "table_index": 0,
+            "cell_indices": [
+              31,
+              32,
+              33,
+              34,
+              35,
+              36
+            ]
+          },
+          "data": {
+            "일련번호": {
+              "text_all": "36",
+              "text_active": "",
+              "text_canceled": "36",
+              "canceled": true
+            },
+            "부동산에 관한 권리의 표시": {
+              "text_all": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제12층 제1202호",
+              "text_active": "",
+              "text_canceled": "[건물] 서울특별시 중구 황학동 1572\n동광팰리스 제12층 제1202호",
+              "canceled": true
+            },
+            "관할등기소명": {
+              "text_all": "서울중앙지방법원\n중부등기소",
+              "text_active": "",
+              "text_canceled": "서울중앙지방법원\n중부등기소",
+              "canceled": true
+            },
+            "순위번호": {
+              "text_all": "1",
+              "text_active": "",
+              "text_canceled": "1",
+              "canceled": true
+            },
+            "기타사항/생성원인": {
+              "text_all": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "text_active": "",
+              "text_canceled": "2018년5월29일\n제21407호\n담보추가로\n인하여",
+              "canceled": true
+            },
+            "기타사항/변경소멸": {
+              "text_all": "2018년6월18일\n제23707호\n일부포기",
+              "text_active": "2018년6월18일\n제23707호\n일부포기",
+              "text_canceled": "",
+              "canceled": false
+            }
+          }
+        }
+      ],
+      "section_meta": {
+        "목록번호": "2018-157"
+      }
+    }
+  ]
+}

@@ -4,7 +4,6 @@
 # 특정 폴더 전체 무시
 # logs/
 .pipeline_tmp/
-json_structure/
 data/
 
 # 확장자로 무시

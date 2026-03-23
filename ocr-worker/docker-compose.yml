@@ -4,6 +4,8 @@ services:
     image: ocr-worker:latest
     restart: unless-stopped
     env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       # 모델 가중치 마운트 (다운로드 없이 바로 사용)
       - ${HOME}/.paddlex:/root/.paddlex:ro

@@ -18,3 +18,48 @@ def update_ocr_result(file_id: str, ocr_result: dict) -> None:
         print(f"[DB] ocr_text updated: file_id={file_id}", flush=True)
     finally:
         conn.close()
+
+
+def update_ocr_task_status(
+    celery_task_id: str,
+    status: str,
+    error_code: str | None = None,
+) -> None:
+    """ocr_task 테이블의 status / error_code를 celery_task_id 기준으로 업데이트한다.
+
+    OcrTask 레코드를 찾지 못하거나 DB 오류가 발생해도 예외를 전파하지 않는다.
+    백엔드 DB 장애가 OCR 처리를 중단시키지 않도록 하기 위함이다.
+    """
+    try:
+        conn = psycopg2.connect(settings.DATABASE_URL)
+        try:
+            with conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        UPDATE ocr_task
+                           SET status     = %s,
+                               error_code = %s,
+                               updated_at = NOW()
+                         WHERE celery_task_id = %s
+                        """,
+                        (status, error_code, celery_task_id),
+                    )
+                    if cur.rowcount == 0:
+                        print(
+                            f"[DB] ocr_task not found (ignored): celery_task_id={celery_task_id}",
+                            flush=True,
+                        )
+                        return
+            print(
+                f"[DB] ocr_task updated: celery_task_id={celery_task_id} status={status}"
+                + (f" error_code={error_code}" if error_code else ""),
+                flush=True,
+            )
+        finally:
+            conn.close()
+    except Exception as exc:
+        print(
+            f"[DB] ocr_task 상태 업데이트 실패 (ignored): celery_task_id={celery_task_id} {exc}",
+            flush=True,
+        )

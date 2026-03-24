@@ -10,7 +10,8 @@ data/
 # *.log
 
 # 하위 모든 .pyc 무시
-# *.pyc
+*.pyc
+__pycache__/
 
 # 환경변수 파일 무시
 # .env

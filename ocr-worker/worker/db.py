@@ -5,7 +5,7 @@ from worker.config import settings
 
 def update_ocr_result(file_id: str, ocr_result: dict) -> None:
     """file 테이블의 ocr_text 컬럼을 JSONB로 업데이트한다."""
-    conn = psycopg2.connect(settings.DATABASE_URL)
+    conn = psycopg2.connect(settings.DATABASE_URL, connect_timeout=3)
     try:
         with conn:
             with conn.cursor() as cur:
@@ -31,7 +31,7 @@ def update_ocr_task_status(
     백엔드 DB 장애가 OCR 처리를 중단시키지 않도록 하기 위함이다.
     """
     try:
-        conn = psycopg2.connect(settings.DATABASE_URL)
+        conn = psycopg2.connect(settings.DATABASE_URL, connect_timeout=3)
         try:
             with conn:
                 with conn.cursor() as cur:

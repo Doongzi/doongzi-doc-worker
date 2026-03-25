@@ -30,7 +30,7 @@ from worker.models.enums import DocumentTypeEnum, IssuanceErrorCodeEnum, TaskSta
 from worker.models.issuance import IssuanceTask
 from worker.models.nest import Nest
 
-logger = logging.getLogger("checklist.issuance.tasks")
+logger = logging.getLogger("issuance.tasks")
 
 
 def _parse_task_id(task_id: str | uuid.UUID) -> uuid.UUID:
@@ -523,7 +523,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
 @shared_task(
     bind=True,
     base=AnalysisTask,
-    name="checklist.issue_registry_task",
+    name="issuance.issue_registry_task",
 )
 def issue_registry_task(self, issuance_task_id: str) -> None:
     """
@@ -546,7 +546,7 @@ def issue_registry_task(self, issuance_task_id: str) -> None:
 @shared_task(
     bind=True,
     base=AnalysisTask,
-    name="checklist.issue_ledger_task",
+    name="issuance.issue_ledger_task",
 )
 def issue_ledger_task(self, issuance_task_id: str) -> None:
     """

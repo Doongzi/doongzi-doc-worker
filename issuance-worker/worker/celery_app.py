@@ -24,7 +24,7 @@ celery_app.conf.update(
     result_expires=3600,
     task_acks_late=True,
     worker_prefetch_multiplier=1,
-    task_routes={"checklist.*": {"queue": "issuance"}},
+    task_routes={"issuance.*": {"queue": "issuance"}},
 )
 
 # rediss:// 사용 시 ssl_cert_reqs 명시 필요 (ElastiCache는 VPC 내부 통신이므로 CERT_NONE)

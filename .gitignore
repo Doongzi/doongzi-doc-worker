@@ -9,6 +9,12 @@ data/
 # 확장자로 무시
 # *.log
 
+# 가상환경
+.venv/
+
+# 참고자료 (레거시, 계획서 등)
+references/
+
 # 하위 모든 .pyc 무시
 *.pyc
 __pycache__/

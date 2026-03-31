@@ -33,6 +33,10 @@ class DuplicatePaymentError(Exception):
     """
 
 
+class MainPageLoadError(Exception):
+    """Raised when the initial IROS landing page cannot be opened reliably."""
+
+
 class SimpleIrosBot:
     # IROS 요소 ID 상수
     SRCH_GRID = "mf_wfm_potal_main_wfm_content_grd_smpl_srch_rslt"
@@ -81,6 +85,7 @@ class SimpleIrosBot:
             if download_dir
             else os.path.join(os.path.expanduser("~"), "Downloads")
         )
+        self.headless = headless
         self.timestamp = time.strftime("%Y%m%d_%H%M%S")
         self.session_dir = os.path.join(
             tempfile.gettempdir(),
@@ -117,25 +122,30 @@ class SimpleIrosBot:
         # 코드 스냅샷 저장
         shutil.copy(__file__, os.path.join(self.session_dir, "code_snapshot.py"))
 
+        self._chrome_bin = os.getenv("CHROME_BIN")
+        self._chromedriver_path = os.getenv("CHROMEDRIVER_PATH")
+        self._init_driver()
+
+    def _init_driver(self) -> None:
+        """Create a fresh WebDriver session."""
         options = Options()
-        if headless:
+        if self.headless:
             options.add_argument("--headless=new")
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
-        chrome_bin = os.getenv("CHROME_BIN")
-        if chrome_bin:
-            options.binary_location = chrome_bin
+        if self._chrome_bin:
+            options.binary_location = self._chrome_bin
 
         os.makedirs(self.download_dir, exist_ok=True)
 
-        chromedriver_path = os.getenv("CHROMEDRIVER_PATH")
         service = (
-            Service(chromedriver_path)
-            if chromedriver_path
+            Service(self._chromedriver_path)
+            if self._chromedriver_path
             else Service(ChromeDriverManager().install())
         )
         self.driver = webdriver.Chrome(service=service, options=options)
+        self.driver.set_page_load_timeout(60)
         self.wait = WebDriverWait(self.driver, 20)
 
     def save_screenshot(self, step_name: str) -> None:
@@ -470,6 +480,8 @@ class SimpleIrosBot:
         action_fn: Callable[[], None],
         verify_fn: Callable[[], bool] | None = None,
         verify_msg: str = "",
+        raise_step_error: bool = False,
+        step_error_cls: type[Exception] = Exception,
     ) -> bool:
         """
         자동화 단계를 실행하고 결과를 검증합니다.
@@ -510,18 +522,28 @@ class SimpleIrosBot:
             except Exception:
                 pass
             self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
+            if raise_step_error:
+                raise step_error_cls(
+                    f"Unexpected alert blocked step {step_num}: {step_name}"
+                )
             return False
         except Exception as e:
             self.logger.error(
                 f"Step {step_num} 예외 발생[{type(e).__name__}]: {step_name} - {str(e)}"
             )
             self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
+            if raise_step_error:
+                raise step_error_cls(str(e)) from e
             return False
 
         if verify_fn:
             if not verify_fn():
                 self.logger.error(f"Step {step_num} 검증 실패: {verify_msg}")
                 self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
+                if raise_step_error:
+                    raise step_error_cls(
+                        verify_msg or f"Step {step_num} verification failed"
+                    )
                 return False
             self.logger.info(f"Step {step_num} 검증 성공: {verify_msg}")
 
@@ -562,6 +584,8 @@ class SimpleIrosBot:
             step1,
             lambda: "iros" in self.driver.current_url,
             "URL에 iros 포함 확인",
+            raise_step_error=True,
+            step_error_cls=MainPageLoadError,
         ):
             return False
 

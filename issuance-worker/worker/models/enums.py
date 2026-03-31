@@ -24,6 +24,10 @@ class TaskStatusEnum(KoreanEnum):
     FAILED = ("FAILED", "실패")
 
 
+class NotificationReferenceTypeEnum(KoreanEnum):
+    ISSUANCE = ("ISSUANCE", "문서 발급")
+
+
 class IssuanceErrorCodeEnum(KoreanEnum):
     DUPLICATE_PAYMENT = ("DUPLICATE_PAYMENT", "중복결제")
     STALE_PENDING = ("STALE_PENDING", "대기 태스크 시간 초과")
@@ -31,4 +35,11 @@ class IssuanceErrorCodeEnum(KoreanEnum):
     UPLOAD_FAILED = ("UPLOAD_FAILED", "파일 업로드 실패")
     SAVE_FAILED = ("SAVE_FAILED", "발급 결과 저장 실패")
     DISPATCH_FAILED = ("DISPATCH_FAILED", "발급 태스크 전송 실패")
+    UNKNOWN = ("UNKNOWN", "알 수 없는 오류")
+
+
+class OcrErrorCodeEnum(KoreanEnum):
+    DISPATCH_FAILED = ("DISPATCH_FAILED", "OCR 태스크 전송 실패")
+    OCR_FAILED = ("OCR_FAILED", "OCR 처리 실패")
+    SAVE_FAILED = ("SAVE_FAILED", "결과 저장 실패")
     UNKNOWN = ("UNKNOWN", "알 수 없는 오류")

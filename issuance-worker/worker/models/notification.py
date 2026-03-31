@@ -19,9 +19,8 @@ class Notification(Base, TimestampMixin):
         default=uuid.uuid4,
         server_default=text("gen_random_uuid()"),
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("user.id", ondelete="CASCADE")
-    )
+    # FK constraint는 DB에 존재하지만 worker에 User 모델이 없으므로 일반 컬럼으로 선언
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     nest_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("nest.id", ondelete="SET NULL")
     )

@@ -3,7 +3,7 @@
 # relationship 제거: user, statuses, issuance_tasks, files, reports, property_type (FK 컬럼은 유지)
 import uuid
 
-from sqlalchemy import ForeignKey, String, Text, text
+from sqlalchemy import String, Text, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,12 +19,9 @@ class Nest(Base, TimestampMixin):
         default=uuid.uuid4,
         server_default=text("gen_random_uuid()"),
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("user.id", ondelete="CASCADE")
-    )
-    type_id: Mapped[int] = mapped_column(
-        ForeignKey("property_type.id", ondelete="RESTRICT")
-    )
+    # FK constraint는 DB에 존재하지만 worker에 User/PropertyType 모델이 없으므로 일반 컬럼으로 선언
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    type_id: Mapped[int] = mapped_column()
 
     address_road: Mapped[str] = mapped_column(String(255))
     address_detail: Mapped[str | None] = mapped_column(String(255))

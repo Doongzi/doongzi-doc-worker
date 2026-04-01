@@ -1,8 +1,14 @@
+import logging
+
 import boto3
+
 from worker.config import settings
+
+logger = logging.getLogger("ocr.s3")
 
 
 def get_s3_client():
+    """S3 클라이언트를 생성하여 반환합니다."""
     kwargs = {"region_name": settings.AWS_REGION}
     if settings.S3_ENDPOINT_URL:
         kwargs["endpoint_url"] = settings.S3_ENDPOINT_URL
@@ -10,7 +16,7 @@ def get_s3_client():
 
 
 def download_pdf(s3_key: str, dest_path: str) -> None:
-    """S3에서 PDF를 dest_path로 다운로드한다."""
+    """S3에서 PDF를 dest_path로 다운로드합니다."""
     client = get_s3_client()
     client.download_file(settings.S3_BUCKET, s3_key, dest_path)
-    print(f"[S3] downloaded s3://{settings.S3_BUCKET}/{s3_key} → {dest_path}", flush=True)
+    logger.info("S3 downloaded: s3://%s/%s → %s", settings.S3_BUCKET, s3_key, dest_path)

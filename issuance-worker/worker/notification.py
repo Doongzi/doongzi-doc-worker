@@ -1,6 +1,4 @@
-"""
-Notification creation and Redis pub/sub publishing helpers.
-"""
+"""발급 worker용 알림 생성 및 Redis pub/sub 발행 헬퍼."""
 import asyncio
 import json
 import logging

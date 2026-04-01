@@ -1,7 +1,6 @@
-"""
-Notification creation and Redis pub/sub publishing helpers for OCR worker.
-"""
+"""OCR worker용 알림 생성 및 Redis pub/sub 발행 헬퍼."""
 import json
+import logging
 import uuid
 from datetime import datetime
 
@@ -10,6 +9,8 @@ from redis import Redis
 
 from worker.config import settings
 
+logger = logging.getLogger("ocr.notification")
+
 _SUCCESS_TITLE = "등기부등본 발급 완료"
 _SUCCESS_MSG = "등기부등본이 성공적으로 발급되었습니다."
 _FAILED_TITLE = "등기부등본 발급 실패"
@@ -17,13 +18,15 @@ _FAILED_MSG = "등기부등본 발급 중 오류가 발생했습니다."
 
 
 def send_notification(file_id: str, status: str) -> None:
+    """알림 생성 및 발행을 시도하되, 실패해도 OCR 처리를 중단시키지 않습니다."""
     try:
         _create_and_publish(file_id, status)
-    except Exception as exc:
-        print(f"[Notification] creation failed (ignored): file_id={file_id} {exc}", flush=True)
+    except Exception:
+        logger.exception("Notification creation failed (ignored): file_id=%s", file_id)
 
 
 def _create_and_publish(file_id: str, status: str) -> None:
+    """DB에 알림을 INSERT하고 Redis pub/sub으로 발행합니다."""
     conn = psycopg2.connect(settings.DATABASE_URL, connect_timeout=3)
     try:
         result = _insert_notification(conn, file_id, status)
@@ -50,6 +53,7 @@ def _create_and_publish(file_id: str, status: str) -> None:
 def _insert_notification(
     conn, file_id: str, status: str
 ) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID | None, uuid.UUID, str, str, datetime]:
+    """file_id로 nest/user를 조회한 뒤 notification 레코드를 INSERT합니다."""
     title = _SUCCESS_TITLE if status == "SUCCESS" else _FAILED_TITLE
     message = _SUCCESS_MSG if status == "SUCCESS" else _FAILED_MSG
 
@@ -89,28 +93,27 @@ def _insert_notification(
             )
             notification_id, created_at = cur.fetchone()
 
-    print(
-        f"[Notification] created: notification_id={notification_id} user_id={user_id}",
-        flush=True,
+    logger.info(
+        "Notification created: notification_id=%s, user_id=%s",
+        notification_id,
+        user_id,
     )
     return user_id, nest_id, issuance_task_id, notification_id, title, message, created_at
 
 
 def _publish(user_id, payload: dict) -> None:
+    """Redis pub/sub 채널에 알림 payload를 발행합니다."""
     client = None
     try:
         client = Redis.from_url(settings.REDIS_PUBSUB_URL, decode_responses=True)
         channel = f"notify:user:{user_id}"
         client.publish(channel, json.dumps(payload, default=str))
-        print(f"[Notification] Redis publish completed: channel={channel}", flush=True)
-    except Exception as exc:
-        print(f"[Notification] Redis publish failed (ignored): user_id={user_id} {exc}", flush=True)
+        logger.info("Redis publish completed: channel=%s", channel)
+    except Exception:
+        logger.exception("Redis publish failed (ignored): user_id=%s", user_id)
     finally:
         if client is not None:
             try:
                 client.close()
-            except Exception as exc:
-                print(
-                    f"[Notification] Redis client close failed (ignored): user_id={user_id} {exc}",
-                    flush=True,
-                )
+            except Exception:
+                logger.exception("Redis client close failed (ignored): user_id=%s", user_id)

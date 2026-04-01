@@ -34,7 +34,7 @@ class DuplicatePaymentError(Exception):
 
 
 class MainPageLoadError(Exception):
-    """Raised when the initial IROS landing page cannot be opened reliably."""
+    """IROS 초기 메인 페이지를 안정적으로 열 수 없는 경우 발생합니다."""
 
 
 class SimpleIrosBot:
@@ -127,7 +127,7 @@ class SimpleIrosBot:
         self._init_driver()
 
     def _init_driver(self) -> None:
-        """Create a fresh WebDriver session."""
+        """새 WebDriver 세션을 생성합니다."""
         options = Options()
         if self.headless:
             options.add_argument("--headless=new")

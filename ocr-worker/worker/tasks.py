@@ -80,8 +80,8 @@ def process_registry_document(self, file_id: str, s3_key: str, ocr_task_id: str)
                 celery_task_id=celery_task_id,
             )
             # 발급 자체는 성공했으므로 사용자에게는 성공으로 안내
-            # OCR is precomputed for later analysis, so final OCR failure must
-            # not overturn the already successful issuance outcome for users.
+            # OCR은 추후 분석을 위한 선행 처리이므로 최종 OCR 실패가
+            # 이미 성공한 발급 결과를 뒤집어서는 안 됨
             send_notification(file_id, "SUCCESS")
             return
         raise self.retry(exc=exc)

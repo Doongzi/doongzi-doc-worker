@@ -15,6 +15,7 @@ class Settings:
     # Redis
     REDIS_URL: str = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
     REDIS_BACKEND_URL: str = os.environ.get("REDIS_BACKEND_URL", "redis://localhost:6379/1")
+    REDIS_PUBSUB_URL: str = os.environ.get("REDIS_PUBSUB_URL", "redis://localhost:6379/3")
     REDIS_TLS: bool = os.environ.get("REDIS_TLS", "false").lower() == "true"
 
     # PostgreSQL (asyncpg)

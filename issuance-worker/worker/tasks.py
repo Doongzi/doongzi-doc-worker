@@ -10,6 +10,7 @@
 import asyncio
 import logging
 import tempfile
+import time
 import uuid
 
 from celery import Task, shared_task
@@ -17,20 +18,31 @@ from sqlalchemy import select
 
 from worker.celery_app import celery_app
 from worker.db import get_session_factory
+from worker.notification import create_and_publish_notification, create_and_publish_notification_sync
+from worker.registry_address import build_registry_search_address
 from worker.s3 import build_s3_key, upload_file
 from utils.automatic_issuance.registry_issuance import (
     DuplicatePaymentError,
+    MainPageLoadError,
     SimpleIrosBot,
 )
 from utils.building_ledger.building_ledger_issuance import (
     BuildingLedgerBot,
 )
 from worker.models.analysis import File
-from worker.models.enums import DocumentTypeEnum, IssuanceErrorCodeEnum, TaskStatusEnum
+from worker.models.enums import (
+    DocumentTypeEnum,
+    IssuanceErrorCodeEnum,
+    OcrErrorCodeEnum,
+    TaskStatusEnum,
+)
 from worker.models.issuance import IssuanceTask
 from worker.models.nest import Nest
+from worker.models.ocr import OcrTask
 
 logger = logging.getLogger("issuance.tasks")
+REGISTRY_MAIN_PAGE_MAX_ATTEMPTS = 3
+REGISTRY_MAIN_PAGE_RETRY_DELAY_SECONDS = 2
 
 
 def _parse_task_id(task_id: str | uuid.UUID) -> uuid.UUID:
@@ -61,7 +73,7 @@ class ClassifiedIssuanceTaskError(Exception):
         self.error_code = error_code
 
 
-async def _set_task_processing(task_id: uuid.UUID) -> tuple[str, uuid.UUID] | None:
+async def _set_task_processing(task_id: uuid.UUID) -> tuple[str, str | None, uuid.UUID] | None:
     """
     Input:
         - task_id (uuid.UUID): 상태를 전이할 IssuanceTask ID
@@ -117,7 +129,7 @@ async def _save_success(
         - s3_key (str): 업로드 완료된 S3 객체 키
 
     Output:
-        - None
+        - uuid.UUID: 생성 또는 갱신된 File 레코드의 ID
 
     Exception:
         - 없음
@@ -168,6 +180,80 @@ async def _save_success(
         await session.commit()
 
     return file_record.id
+
+
+async def _create_ocr_task(
+    nest_id: uuid.UUID,
+    file_id: uuid.UUID,
+) -> uuid.UUID:
+    """
+    Input:
+        - nest_id (uuid.UUID): OCR 대상 파일이 속한 Nest ID
+        - file_id (uuid.UUID): OCR 대상 File ID
+
+    Output:
+        - uuid.UUID: 생성된 OcrTask ID
+
+    Exception:
+        - 없음 (호출부에서 처리)
+
+    Description:
+        - OcrTask 레코드를 PENDING 상태로 먼저 생성해 OCR 워커 추적 기준 ID를 확보합니다.
+        - 실제 상태 갱신은 ocr_task_id 기준으로 수행됩니다.
+    """
+    session_factory = get_session_factory()
+    async with session_factory() as session:
+        ocr_task = OcrTask(
+            nest_id=nest_id,
+            file_id=file_id,
+        )
+        session.add(ocr_task)
+        await session.flush()
+        ocr_task_id = ocr_task.id
+        await session.commit()
+
+    logger.info(
+        "OcrTask created: ocr_task_id=%s, file_id=%s",
+        ocr_task_id,
+        file_id,
+    )
+    return ocr_task_id
+
+
+async def _mark_ocr_task_dispatch_failed(ocr_task_id: uuid.UUID) -> None:
+    """
+    Input:
+        - ocr_task_id (uuid.UUID): dispatch 실패로 마감할 OcrTask ID
+
+    Output:
+        - None
+
+    Exception:
+        - 없음 (호출부에서 처리)
+
+    Description:
+        - OCR dispatch 실패 시 기존 OcrTask row를 FAILED + DISPATCH_FAILED로 마감합니다.
+        - row가 없으면 경고 로그만 남기고 종료합니다.
+    """
+    session_factory = get_session_factory()
+    async with session_factory() as session:
+        result = await session.execute(select(OcrTask).where(OcrTask.id == ocr_task_id))
+        ocr_task = result.scalar_one_or_none()
+        if ocr_task is None:
+            logger.warning(
+                "OcrTask dispatch failure mark skipped: ocr_task_id=%s",
+                ocr_task_id,
+            )
+            return
+
+        ocr_task.status = TaskStatusEnum.FAILED
+        ocr_task.error_code = OcrErrorCodeEnum.DISPATCH_FAILED
+        await session.commit()
+
+    logger.info(
+        "OcrTask dispatch failure recorded: ocr_task_id=%s",
+        ocr_task_id,
+    )
 
 
 async def _save_failure(task_id: uuid.UUID, error_code: IssuanceErrorCodeEnum) -> None:
@@ -249,6 +335,50 @@ def _quit_bot_safely(
         logger.exception("Bot cleanup failed: issuance_task_id=%s", task_id)
 
 
+def _run_registry_automation_with_retry(
+    issuance_task_id: uuid.UUID,
+    search_address: str,
+    tmp_dir: str,
+) -> tuple[SimpleIrosBot, str | None]:
+    """Retry only the initial IROS main-page load at the task layer."""
+    last_exc: Exception | None = None
+
+    for attempt in range(1, REGISTRY_MAIN_PAGE_MAX_ATTEMPTS + 1):
+        bot: SimpleIrosBot | None = None
+        try:
+            logger.info(
+                "Registry main page attempt started: issuance_task_id=%s, attempt=%s/%s",
+                issuance_task_id,
+                attempt,
+                REGISTRY_MAIN_PAGE_MAX_ATTEMPTS,
+            )
+            bot = SimpleIrosBot(headless=True, download_dir=tmp_dir)
+            pdf_path = bot.run(search_address)
+            return bot, pdf_path
+        except MainPageLoadError as exc:
+            last_exc = exc
+            logger.warning(
+                "Registry main page load failed: issuance_task_id=%s, attempt=%s/%s, error=%s",
+                issuance_task_id,
+                attempt,
+                REGISTRY_MAIN_PAGE_MAX_ATTEMPTS,
+                exc,
+            )
+            if bot is not None:
+                _quit_bot_safely(bot, issuance_task_id)
+            if attempt >= REGISTRY_MAIN_PAGE_MAX_ATTEMPTS:
+                raise
+            time.sleep(REGISTRY_MAIN_PAGE_RETRY_DELAY_SECONDS)
+        except Exception:
+            if bot is not None:
+                _quit_bot_safely(bot, issuance_task_id)
+            raise
+
+    raise RuntimeError(
+        f"Registry main page retry exhausted for issuance_task_id={issuance_task_id}"
+    ) from last_exc
+
+
 class AnalysisTask(Task):
     """
     발급 task 공통 실패 후처리를 제공하는 Celery Task 베이스 클래스.
@@ -274,22 +404,28 @@ class AnalysisTask(Task):
             - 예외 객체에 error_code가 있으면 해당 값을, 없으면 UNKNOWN을 사용합니다.
             - 후처리 자체가 실패해도 원래 예외 흐름을 가리지 않도록 로깅만 남기고 종료합니다.
         """
-        issuance_task_id = kwargs.get("issuance_task_id") or (args[0] if args else None)
-        if not issuance_task_id:
+        raw_id = kwargs.get("issuance_task_id") or (args[0] if args else None)
+        if not raw_id:
             return
 
         try:
-            asyncio.run(
-                _save_failure(
-                    _parse_task_id(issuance_task_id),
-                    _resolve_error_code(exc),
-                )
+            parsed_id = _parse_task_id(raw_id)
+        except Exception:
+            logger.exception(
+                "Issuance task on_failure: failed to parse issuance_task_id: raw_id=%s",
+                raw_id,
             )
+            return
+
+        try:
+            asyncio.run(_save_failure(parsed_id, _resolve_error_code(exc)))
         except Exception:
             logger.exception(
                 "Issuance task on_failure handling failed: issuance_task_id=%s",
-                issuance_task_id,
+                parsed_id,
             )
+
+        create_and_publish_notification_sync(parsed_id, TaskStatusEnum.FAILED)
 
 
 async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
@@ -314,25 +450,25 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
         return
 
     address_road, address_detail, nest_uuid = processing_context
-    # 등기부등본은 호실 단위 → 상세주소 포함하여 IROS 검색
-    address = f"{address_road}, {address_detail}" if address_detail else address_road
+    search_address = build_registry_search_address(address_road, address_detail)
+    logger.info(
+        "Registry search address normalized: issuance_task_id=%s, address_road=%s, address_detail=%s, search_address=%s",
+        issuance_task_id,
+        address_road,
+        address_detail,
+        search_address,
+    )
 
     with tempfile.TemporaryDirectory() as tmp_dir:
-        try:
-            bot = SimpleIrosBot(headless=True, download_dir=tmp_dir)
-        except Exception:
-            logger.exception(
-                "Registry issuance bot initialization failed: issuance_task_id=%s",
-                issuance_task_id,
-            )
-            await _mark_failure(
-                issuance_task_id, IssuanceErrorCodeEnum.AUTOMATION_FAILED
-            )
-            return
+        bot: SimpleIrosBot | None = None
 
         try:
             try:
-                pdf_path = bot.run(address)
+                bot, pdf_path = _run_registry_automation_with_retry(
+                    issuance_task_id=issuance_task_id,
+                    search_address=search_address,
+                    tmp_dir=tmp_dir,
+                )
             except DuplicatePaymentError:
                 logger.warning(
                     "Duplicate payment detected: issuance_task_id=%s",
@@ -341,6 +477,7 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.DUPLICATE_PAYMENT
                 )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
             except Exception:
                 logger.exception(
@@ -350,6 +487,7 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.AUTOMATION_FAILED
                 )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             if not pdf_path:
@@ -360,6 +498,7 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.AUTOMATION_FAILED
                 )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             s3_key = build_s3_key(nest_uuid, "registry", bot.timestamp)
@@ -374,6 +513,7 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.UPLOAD_FAILED
                 )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             try:
@@ -390,6 +530,7 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
                     s3_key,
                 )
                 await _mark_failure(issuance_task_id, IssuanceErrorCodeEnum.SAVE_FAILED)
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             logger.info(
@@ -397,27 +538,58 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
                 issuance_task_id,
                 s3_key,
             )
+            # 등기부등본은 OCR 완료 후 알림 발송 (OCR worker에서 처리)
 
             try:
-                celery_app.send_task(
+                ocr_task_id = await _create_ocr_task(nest_uuid, file_id)
+            except Exception:
+                logger.exception(
+                    "OcrTask creation failed: issuance_task_id=%s, file_id=%s",
+                    issuance_task_id,
+                    file_id,
+                )
+                # OCR 추적 row 없이 dispatch하지 않고, 발급 자체는 성공했으므로 성공 알림만 보냄
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.SUCCESS)
+                return
+
+            try:
+                celery_result = celery_app.send_task(
                     "ocr.process_registry_document",
-                    kwargs={"file_id": str(file_id), "s3_key": s3_key},
+                    kwargs={
+                        "file_id": str(file_id),
+                        "s3_key": s3_key,
+                        "ocr_task_id": str(ocr_task_id),
+                    },
                     queue="ocr",
                 )
                 logger.info(
-                    "OCR task queued: issuance_task_id=%s, file_id=%s, s3_key=%s",
+                    "OCR task queued: issuance_task_id=%s, ocr_task_id=%s, file_id=%s, s3_key=%s, celery_task_id=%s",
                     issuance_task_id,
+                    ocr_task_id,
                     file_id,
                     s3_key,
+                    celery_result.id,
                 )
             except Exception:
                 logger.exception(
-                    "OCR task dispatch failed: issuance_task_id=%s, file_id=%s",
+                    "OCR task dispatch failed: issuance_task_id=%s, ocr_task_id=%s, file_id=%s",
                     issuance_task_id,
+                    ocr_task_id,
                     file_id,
                 )
+                try:
+                    await _mark_ocr_task_dispatch_failed(ocr_task_id)
+                except Exception:
+                    logger.exception(
+                        "OcrTask dispatch failure persistence failed: ocr_task_id=%s",
+                        ocr_task_id,
+                    )
+                # 발급 자체는 성공했으므로 사용자에게는 성공으로 안내
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.SUCCESS)
+                return
         finally:
-            _quit_bot_safely(bot, issuance_task_id)
+            if bot is not None:
+                _quit_bot_safely(bot, issuance_task_id)
 
 
 async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
@@ -456,6 +628,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
             await _mark_failure(
                 issuance_task_id, IssuanceErrorCodeEnum.AUTOMATION_FAILED
             )
+            await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
             return
 
         try:
@@ -469,6 +642,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.AUTOMATION_FAILED
                 )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             if not pdf_path:
@@ -479,6 +653,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.AUTOMATION_FAILED
                 )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             s3_key = build_s3_key(nest_uuid, "ledger", bot.timestamp)
@@ -493,6 +668,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.UPLOAD_FAILED
                 )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             try:
@@ -509,6 +685,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                     s3_key,
                 )
                 await _mark_failure(issuance_task_id, IssuanceErrorCodeEnum.SAVE_FAILED)
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
             logger.info(
@@ -516,6 +693,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 issuance_task_id,
                 s3_key,
             )
+            await create_and_publish_notification(issuance_task_id, TaskStatusEnum.SUCCESS)
         finally:
             _quit_bot_safely(bot, issuance_task_id)
 

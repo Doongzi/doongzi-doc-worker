@@ -6,6 +6,7 @@ from dataclasses import dataclass
 class Settings:
     # Redis
     REDIS_URL: str = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+    REDIS_PUBSUB_URL: str = os.environ.get("REDIS_PUBSUB_URL", "redis://localhost:6379/3")
 
     # S3
     S3_BUCKET: str       = os.environ.get("S3_BUCKET", "")

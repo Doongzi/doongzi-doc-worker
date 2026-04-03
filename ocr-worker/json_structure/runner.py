@@ -21,6 +21,21 @@ SECTION_COLUMNS: Dict[str, List[str]] = {
         "건물내역",
         "등기원인 및 기타사항",
     ],
+    "표제부(건물의 표시)": [
+        "표시번호",
+        "접수",
+        "소재지번 및 건물번호",
+        "건물내역",
+        "등기원인 및 기타사항",
+    ],
+    "표제부(토지의 표시)": [
+        "표시번호",
+        "접수",
+        "소재지번",
+        "지목",
+        "면적",
+        "등기원인 및 기타사항",
+    ],
     "표제부(대지권의 목적인 토지의 표시)": [
         "표시번호",
         "소재지번",
@@ -74,6 +89,8 @@ SECTION_COLUMNS: Dict[str, List[str]] = {
 
 SCHEMA_SECTION_DEFAULT = {
     "schema_pyojebu_building": "표제부(1동의 건물의 표시)",
+    "schema_pyojebu_building_general": "표제부(건물의 표시)",
+    "schema_pyojebu_land_only": "표제부(토지의 표시)",
     "schema_pyojebu_land_purpose": "표제부(대지권의 목적인 토지의 표시)",
     "schema_pyojebu_private": "표제부(전유부분의 건물의 표시)",
     "schema_pyojebu_land_right": "표제부(대지권의 표시)",
@@ -184,6 +201,10 @@ def detect_section_name(raw_text: str) -> Optional[str]:
         return "표제부(전유부분의 건물의 표시)"
     if "1동의건물의표시" in t:
         return "표제부(1동의 건물의 표시)"
+    if "토지의표시" in t:
+        return "표제부(토지의 표시)"
+    if "건물의표시" in t:
+        return "표제부(건물의 표시)"
     if "갑구" in t and "소유권에관한사항" in t:
         return "갑구(소유권에 관한 사항)"
     if "을구" in t and "소유권이외의권리에관한사항" in t:
@@ -283,6 +304,11 @@ def detect_schema(rows: List[Dict[str, Any]], idx: int, current_section: Optiona
             "표제부(대지권의 목적인 토지의 표시)",
         ),
         (
+            "schema_pyojebu_land_only",
+            ["표시번호", "접수", "소재지번", "지목", "면적", "등기원인및기타사항"],
+            "표제부(토지의 표시)",
+        ),
+        (
             "schema_pyojebu_land_right",
             ["표시번호", "대지권종류", "대지권비율", "등기원인및기타사항"],
             "표제부(대지권의 표시)",
@@ -291,6 +317,11 @@ def detect_schema(rows: List[Dict[str, Any]], idx: int, current_section: Optiona
             "schema_pyojebu_private",
             ["표시번호", "접수", "건물번호", "건물내역", "등기원인및기타사항"],
             "표제부(전유부분의 건물의 표시)",
+        ),
+        (
+            "schema_pyojebu_building_general",
+            ["표시번호", "접수", "소재지번및건물번호", "건물내역", "등기원인및기타사항"],
+            "표제부(건물의 표시)",
         ),
         (
             "schema_pyojebu_building",

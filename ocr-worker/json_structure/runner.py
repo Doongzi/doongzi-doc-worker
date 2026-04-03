@@ -408,10 +408,20 @@ def split_active_canceled(text_all: str, canceled_lines: List[Dict[str, Any]]) -
     canceled_out: List[str] = []
     active_out: List[str] = []
     for ln in all_lines:
-        if norm_line(ln) in canceled_norm:
+        norm_ln = norm_line(ln)
+        if norm_ln in canceled_norm:
             canceled_out.append(ln)
         else:
-            active_out.append(ln)
+            # build_cell_text가 여러 OCR 서브블록을 한 줄로 합친 경우:
+            # canceled_norm 토큰들을 순서대로 제거했을 때 잔여분이 없으면 canceled
+            remaining = norm_ln
+            for cn in sorted(canceled_norm, key=len, reverse=True):
+                if cn:
+                    remaining = remaining.replace(cn, "", 1)
+            if remaining == "":
+                canceled_out.append(ln)
+            else:
+                active_out.append(ln)
 
     if not canceled_out and canceled_raw:
         canceled_out = canceled_raw

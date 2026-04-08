@@ -3,7 +3,7 @@
 # relationship 제거: user, statuses, issuance_tasks, files, reports, property_type (FK 컬럼은 유지)
 import uuid
 
-from sqlalchemy import String, Text, text
+from sqlalchemy import Boolean, Float, String, Text, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,4 +29,6 @@ class Nest(Base, TimestampMixin):
     contract_type: Mapped[str] = mapped_column(String(20))
     deposit: Mapped[int] = mapped_column()
     rent: Mapped[int] = mapped_column()
+    exclusive_area: Mapped[float | None] = mapped_column(Float)
+    is_violation_building: Mapped[bool | None] = mapped_column(Boolean, default=None)
     memo: Mapped[str | None] = mapped_column(Text)

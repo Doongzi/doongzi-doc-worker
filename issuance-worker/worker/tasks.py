@@ -29,6 +29,7 @@ from utils.automatic_issuance.registry_issuance import (
 from utils.building_ledger.building_ledger_issuance import (
     BuildingLedgerBot,
 )
+from utils.violation_detector import detect_violation_from_pdf
 from worker.models.analysis import File
 from worker.models.enums import (
     DocumentTypeEnum,
@@ -253,6 +254,42 @@ async def _mark_ocr_task_dispatch_failed(ocr_task_id: uuid.UUID) -> None:
     logger.info(
         "OcrTask dispatch failure recorded: ocr_task_id=%s",
         ocr_task_id,
+    )
+
+
+async def _update_nest_violation_status(nest_id: uuid.UUID, is_violation: bool) -> None:
+    """
+    Input:
+        - nest_id (uuid.UUID): 위반건축물 여부를 갱신할 Nest ID
+        - is_violation (bool): 위반건축물 감지 결과
+
+    Output:
+        - None
+
+    Exception:
+        - 없음
+
+    Description:
+        - 건축물대장 PDF 감지 결과를 Nest의 is_violation_building 필드에 반영합니다.
+        - Nest가 존재하지 않으면 경고 로그만 남기고 종료합니다.
+    """
+    session_factory = get_session_factory()
+    async with session_factory() as session:
+        result = await session.execute(select(Nest).where(Nest.id == nest_id))
+        nest = result.scalar_one_or_none()
+        if nest is None:
+            logger.warning(
+                "Nest not found for violation status update: nest_id=%s",
+                nest_id,
+            )
+            return
+        nest.is_violation_building = is_violation
+        await session.commit()
+
+    logger.info(
+        "Nest violation status updated: nest_id=%s, is_violation=%s",
+        nest_id,
+        is_violation,
     )
 
 
@@ -693,6 +730,16 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 issuance_task_id,
                 s3_key,
             )
+
+            try:
+                is_violation = detect_violation_from_pdf(pdf_path)
+                await _update_nest_violation_status(nest_uuid, is_violation)
+            except Exception:
+                logger.exception(
+                    "Violation detection failed (best-effort): issuance_task_id=%s",
+                    issuance_task_id,
+                )
+
             await create_and_publish_notification(issuance_task_id, TaskStatusEnum.SUCCESS)
         finally:
             _quit_bot_safely(bot, issuance_task_id)

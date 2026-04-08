@@ -638,8 +638,11 @@ class SimpleIrosBot:
         def step4():
             cb = self.driver.find_elements(By.ID, self.SRCH_CB_ID)
             if cb:
-                self.smart_click(cb[0], "첫 번째 부동산 체크박스")
-                time.sleep(self.SLEEP_CLICK)
+                if cb[0].is_selected() or cb[0].get_attribute("checked"):
+                    self.logger.info("체크박스가 이미 선택 상태 → 클릭 스킵")
+                else:
+                    self.smart_click(cb[0], "첫 번째 부동산 체크박스")
+                    time.sleep(self.SLEEP_CLICK)
 
         if not self.run_step(
             4,
@@ -669,6 +672,9 @@ class SimpleIrosBot:
 
         # 6단계: 소재지번 행 클릭으로 선택 (grd_loc_srch_rslt 그리드 지정)
         def step6():
+            if self.verify_checkbox_selected(self.LOC_CB_ID):
+                self.logger.info("소재지번 체크박스가 이미 선택 상태 → 클릭 스킵")
+                return
             loc_row = self.wait.until(
                 EC.presence_of_element_located(
                     (

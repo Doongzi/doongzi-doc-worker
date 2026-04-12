@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, TimestampMixin
-from .enums import DocumentTypeEnum, IssuanceErrorCodeEnum, TaskStatusEnum
+from .enums import DocumentTypeEnum, IssuanceErrorCodeEnum, IssuanceTriggeredByEnum, TaskStatusEnum
 
 
 class IssuanceTask(Base, TimestampMixin):
@@ -45,4 +45,8 @@ class IssuanceTask(Base, TimestampMixin):
     )
     error_code: Mapped[IssuanceErrorCodeEnum | None] = mapped_column(
         Enum(IssuanceErrorCodeEnum, native_enum=False)
+    )
+    triggered_by: Mapped[IssuanceTriggeredByEnum] = mapped_column(
+        Enum(IssuanceTriggeredByEnum, native_enum=False, length=10),
+        default=IssuanceTriggeredByEnum.AUTO,
     )

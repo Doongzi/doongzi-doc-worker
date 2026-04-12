@@ -28,6 +28,11 @@ class NotificationReferenceTypeEnum(KoreanEnum):
     ISSUANCE = ("ISSUANCE", "문서 발급")
 
 
+class IssuanceTriggeredByEnum(KoreanEnum):
+    AUTO = ("AUTO", "자동 발급")
+    MANUAL = ("MANUAL", "수동 발급")
+
+
 class IssuanceErrorCodeEnum(KoreanEnum):
     DUPLICATE_PAYMENT = ("DUPLICATE_PAYMENT", "중복결제")
     STALE_PENDING = ("STALE_PENDING", "대기 태스크 시간 초과")

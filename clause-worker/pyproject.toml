@@ -14,4 +14,7 @@ dependencies = [
 ]
 
 [tool.uv]
-dev-dependencies = []
+dev-dependencies = [
+    "PyJWT>=2.0",
+    "pytest>=8.0",
+]

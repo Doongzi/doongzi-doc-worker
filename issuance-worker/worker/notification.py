@@ -76,14 +76,12 @@ async def _create_and_publish_async(
                 )
                 return
 
-            # 자동 발급 성공 시 알림 skip (사용자가 요청한 적 없으므로)
-            if (
-                issuance_task.triggered_by == IssuanceTriggeredByEnum.AUTO
-                and status == TaskStatusEnum.SUCCESS
-            ):
+            # 자동 발급은 알림 skip (사용자가 요청한 적 없으므로)
+            if issuance_task.triggered_by == IssuanceTriggeredByEnum.AUTO:
                 logger.info(
-                    "Notification skipped: auto-triggered success. issuance_task_id=%s",
+                    "Notification skipped: auto-triggered task. issuance_task_id=%s, status=%s",
                     issuance_task_id,
+                    status,
                 )
                 return
 

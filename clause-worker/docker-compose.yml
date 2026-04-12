@@ -1,0 +1,22 @@
+services:
+  clause-worker:
+    build: .
+    image: clause-worker:latest
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-.env.local}
+    networks:
+      - doongzi-backend_appnet  # backend와 같은 네트워크 (Redis, DB 공유)
+    volumes:
+      # 모델 가중치 캐시 마운트 (최초 실행 후 재다운로드 방지)
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+networks:
+  doongzi-backend_appnet:
+    external: true  # backend compose가 생성한 네트워크 재사용

@@ -14,6 +14,6 @@ def get_connection():
     conn = psycopg2.connect(
         settings.DATABASE_URL,
         cursor_factory=RealDictCursor,
-        options="-c search_path=rag",
+        options="-c search_path=rag,public",
     )
     return conn

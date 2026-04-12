@@ -7,10 +7,11 @@ CREATE SCHEMA IF NOT EXISTS rag;
 -- 원본 문서 (법령, 판례 등)
 CREATE TABLE IF NOT EXISTS rag.source_document (
     id          SERIAL PRIMARY KEY,
-    title       TEXT        NOT NULL,
-    doc_type    VARCHAR(50) NOT NULL,  -- 'law', 'case', 'guideline'
-    content     TEXT        NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    title        TEXT        NOT NULL,
+    doc_type     VARCHAR(50) NOT NULL,  -- 'law', 'enforcement_decree', 'precedent'
+    content      TEXT        NOT NULL,
+    content_hash VARCHAR(64) NOT NULL UNIQUE,  -- SHA-256 (중복 적재 방지)
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- 청크 (문단/조항 단위)

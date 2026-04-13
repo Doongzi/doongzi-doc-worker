@@ -49,4 +49,5 @@ class IssuanceTask(Base, TimestampMixin):
     triggered_by: Mapped[IssuanceTriggeredByEnum] = mapped_column(
         Enum(IssuanceTriggeredByEnum, native_enum=False, length=10),
         default=IssuanceTriggeredByEnum.AUTO,
+        server_default="AUTO",
     )

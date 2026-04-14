@@ -89,6 +89,7 @@ def _fts_search(query_text: str, top_k: int) -> list[dict]:
         FROM chunk c
         JOIN source_document sd ON sd.id = c.source_document_id
         WHERE to_tsvector('simple', c.content) @@ plainto_tsquery('simple', %(query)s)
+        ORDER BY ts_rank(to_tsvector('simple', c.content), plainto_tsquery('simple', %(query)s)) DESC
         LIMIT %(top_k)s
     """
     conn = get_connection()

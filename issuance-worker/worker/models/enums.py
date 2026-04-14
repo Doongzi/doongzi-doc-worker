@@ -31,6 +31,7 @@ class NotificationReferenceTypeEnum(KoreanEnum):
 class IssuanceTriggeredByEnum(KoreanEnum):
     AUTO = ("AUTO", "자동 발급")
     MANUAL = ("MANUAL", "수동 발급")
+    MANUAL_UPLOAD = ("MANUAL_UPLOAD", "사용자 직접 업로드")
 
 
 class IssuanceErrorCodeEnum(KoreanEnum):

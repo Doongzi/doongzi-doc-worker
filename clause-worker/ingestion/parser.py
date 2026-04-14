@@ -14,6 +14,7 @@ _tokenizer = tiktoken.get_encoding("cl100k_base")
 
 
 def count_tokens(text: str) -> int:
+    """텍스트의 cl100k_base 토큰 수 반환."""
     return len(_tokenizer.encode(text))
 
 
@@ -44,6 +45,13 @@ LAW_NAME_MAP = {
 
 
 def parse_file_meta(file_path: Path) -> dict:
+    """파일명에서 doc_type과 title을 추출해 반환.
+
+    파일명 규칙:
+      - `*_판례` → precedent
+      - `*(대통령령)*` → enforcement_decree
+      - `*(법률)*` → law
+    """
     name = file_path.stem
 
     if name.endswith("_판례"):
@@ -69,6 +77,7 @@ def parse_file_meta(file_path: Path) -> dict:
 # ─────────────────────────────────────────
 
 def extract_text(file_path: Path, tmp_dir: Path = Path("/tmp/docparse")) -> str:
+    """LibreOffice로 .doc 파일을 텍스트로 변환해 반환. 변환 결과는 tmp_dir에 캐싱."""
     tmp_dir.mkdir(parents=True, exist_ok=True)
     txt_path = tmp_dir / file_path.with_suffix(".txt").name
 
@@ -89,6 +98,7 @@ def extract_text(file_path: Path, tmp_dir: Path = Path("/tmp/docparse")) -> str:
 # ─────────────────────────────────────────
 
 def split_law(text: str) -> list[ParsedChunk]:
+    """법률/시행령 전문을 조문(제N조) 단위로 분할. 512토큰 초과 시 항 단위로 재분할."""
     pattern = r'(제\d+조(?:의\d+)?)\s*(\([^)]*\))?'
     parts = re.split(pattern, text)
 
@@ -122,6 +132,7 @@ def split_law(text: str) -> list[ParsedChunk]:
 
 
 def _split_by_항(article_num: str, article_title: str | None, body: str) -> list[str]:
+    """조문 본문을 ①②③ 항 단위로 분할. 항이 없으면 본문 그대로 반환."""
     prefix = f"{article_num}({article_title})" if article_title else article_num
     항_pattern = r'([①②③④⑤⑥⑦⑧⑨⑩])'
     parts = re.split(항_pattern, body)
@@ -157,6 +168,7 @@ _SKIP_SECTIONS = {"원고, 상고인", "피고, 피상고인", "원심판결", "
 
 
 def split_precedent(text: str) -> list[ParsedChunk]:
+    """판례 전문을 【판시사항】 등 섹션 단위로 분할. 450토큰 초과 시 단락 단위로 재분할."""
     pattern = r'(【[^】]+】)'
     parts = re.split(pattern, text)
 
@@ -180,6 +192,7 @@ def split_precedent(text: str) -> list[ParsedChunk]:
 
 
 def _split_by_paragraph(text: str, max_tokens: int = 450) -> list[str]:
+    """빈 줄 기준으로 단락 분할. max_tokens 초과 단락은 문장 단위로 재분할."""
     paragraphs = [p.strip() for p in re.split(r'\n{2,}', text) if p.strip()]
     result = []
     current = ""
@@ -202,6 +215,7 @@ def _split_by_paragraph(text: str, max_tokens: int = 450) -> list[str]:
 
 
 def _split_by_tokens(text: str, max_tokens: int = 450) -> list[str]:
+    """문장 단위로 텍스트를 분할해 각 chunk가 max_tokens 이하가 되도록 조합."""
     sentences = re.split(r'(?<=[다\.。])\s+', text)
     result = []
     current = ""
@@ -222,6 +236,7 @@ def _split_by_tokens(text: str, max_tokens: int = 450) -> list[str]:
 # ─────────────────────────────────────────
 
 def parse_document(file_path: Path) -> ParsedDocument:
+    """파일 경로를 받아 ParsedDocument로 변환하는 진입점. doc_type에 따라 분할 전략 선택."""
     meta = parse_file_meta(file_path)
     full_text = extract_text(file_path)
     content_hash = hashlib.sha256(full_text.encode()).hexdigest()

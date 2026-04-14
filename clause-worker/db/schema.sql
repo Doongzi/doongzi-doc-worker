@@ -31,15 +31,13 @@ CREATE INDEX IF NOT EXISTS rag_chunk_content_fts_idx
     ON rag.chunk USING gin(to_tsvector('simple', content));
 
 -- 청크 임베딩 (multilingual-e5-large: 1024차원)
+-- chunk_id UNIQUE: chunk 1개에 임베딩 1개만 허용, 중복 적재 방지
 CREATE TABLE IF NOT EXISTS rag.chunk_embedding (
     id          SERIAL PRIMARY KEY,
-    chunk_id    INT NOT NULL REFERENCES rag.chunk(id) ON DELETE CASCADE,
+    chunk_id    INT NOT NULL UNIQUE REFERENCES rag.chunk(id) ON DELETE CASCADE,
     embedding   vector(1024) NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
-CREATE INDEX IF NOT EXISTS rag_chunk_embedding_chunk_id_idx
-    ON rag.chunk_embedding(chunk_id);
 
 -- pgvector HNSW 인덱스 (cosine similarity)
 CREATE INDEX IF NOT EXISTS rag_chunk_embedding_hnsw_idx

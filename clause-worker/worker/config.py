@@ -10,6 +10,8 @@ load_dotenv(_env_file)
 
 
 class Settings:
+    """Celery worker 환경 설정. 환경변수에서 값을 읽어 클래스 변수로 노출."""
+
     # Redis
     REDIS_URL: str = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
     REDIS_BACKEND_URL: str = os.environ.get("REDIS_BACKEND_URL", "redis://localhost:6379/1")
@@ -29,4 +31,5 @@ class Settings:
 
 @lru_cache
 def get_settings() -> Settings:
+    """Settings 싱글턴 반환 (lru_cache로 최초 1회만 생성)."""
     return Settings()

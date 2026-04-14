@@ -15,5 +15,6 @@ def get_connection():
         settings.DATABASE_URL,
         cursor_factory=RealDictCursor,
         options="-c search_path=rag,public",
+        connect_timeout=3,
     )
     return conn

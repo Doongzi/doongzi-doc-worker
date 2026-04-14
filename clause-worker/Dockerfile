@@ -26,20 +26,15 @@ WORKDIR /app
 # ── Python 패키지 ─────────────────────────────────────────────────────────────
 COPY pyproject.toml /app/pyproject.toml
 
-# 1) PyTorch CUDA 12.6
+# 1) PyTorch CUDA 12.6 — pyproject.toml의 torch>=2.0 보다 먼저 설치해야
+#    pip install . 시 PyPI CPU 버전으로 덮어씌워지는 것을 방지
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir \
         torch --index-url https://download.pytorch.org/whl/cu126
 
-# 2) 나머지 의존성
-RUN pip install --no-cache-dir \
-        celery==5.6.2 \
-        redis==5.2.0 \
-        psycopg2-binary \
-        pgvector \
-        sentence-transformers \
-        python-dotenv \
-        tiktoken
+# 2) pyproject.toml 기준으로 나머지 의존성 설치
+#    torch는 이미 설치되어 있으므로 pip이 재설치하지 않음
+RUN pip install --no-cache-dir .
 
 # ── 소스 복사 ─────────────────────────────────────────────────────────────────
 COPY worker/ /app/worker/

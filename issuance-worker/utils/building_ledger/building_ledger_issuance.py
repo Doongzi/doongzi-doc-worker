@@ -126,7 +126,7 @@ class BuildingLedgerBot:
                 os.path.join(os.path.dirname(__file__), "..", "..", ".chrome-profile")
             ),
         )
-        os.makedirs(profile_dir, exist_ok=True)
+        os.makedirs(profile_dir, mode=0o700, exist_ok=True)
         options.add_argument(f"--user-data-dir={profile_dir}")
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--no-sandbox")

@@ -120,9 +120,14 @@ class BuildingLedgerBot:
         options = Options()
         if headless:
             options.add_argument("--headless=new")
-        options.add_argument(
-            "--incognito"
-        )  # 이전 세션 쿠키 차단 → SSO 로그인 흐름 일관성 보장
+        profile_dir = os.getenv(
+            "CHROME_PROFILE_DIR",
+            os.path.abspath(
+                os.path.join(os.path.dirname(__file__), "..", "..", ".chrome-profile")
+            ),
+        )
+        os.makedirs(profile_dir, exist_ok=True)
+        options.add_argument(f"--user-data-dir={profile_dir}")
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")

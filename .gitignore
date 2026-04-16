@@ -20,6 +20,9 @@ references/
 *.pyc
 __pycache__/
 
+# 빌드 아티팩트
+*.egg-info/
+
 # 환경변수 파일 무시
 # .env
 .env

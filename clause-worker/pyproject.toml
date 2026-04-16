@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["worker*"]
+
+[project]
+name = "clause-worker"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "celery==5.6.2",
+    "redis==5.2.0",
+    "psycopg2-binary>=2.9",
+    "pgvector>=0.3",
+    "sentence-transformers>=3.0",
+    "torch>=2.0",
+    "python-dotenv>=1.0",
+    "tiktoken>=0.7",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "PyJWT>=2.0",
+    "pytest>=8.0",
+]

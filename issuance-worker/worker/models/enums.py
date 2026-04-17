@@ -41,6 +41,7 @@ class IssuanceErrorCodeEnum(KoreanEnum):
     UPLOAD_FAILED = ("UPLOAD_FAILED", "파일 업로드 실패")
     SAVE_FAILED = ("SAVE_FAILED", "발급 결과 저장 실패")
     DISPATCH_FAILED = ("DISPATCH_FAILED", "발급 태스크 전송 실패")
+    TIMEOUT = ("TIMEOUT", "타임아웃")
     UNKNOWN = ("UNKNOWN", "알 수 없는 오류")
 
 

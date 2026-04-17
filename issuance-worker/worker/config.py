@@ -38,9 +38,9 @@ class Settings:
     EAIS_ID: str = os.environ.get("EAIS_ID", "")
     EAIS_PASSWORD: str = os.environ.get("EAIS_PASSWORD", "")
 
-    # 워커 식별자 (Redis heartbeat 키 및 IssuanceTask.worker_id에 사용)
+    # 워커 식별자 (워커 heartbeat 키 및 IssuanceTask.worker_id에 사용)
     WORKER_ID: str = os.environ.get("WORKER_ID", "issuance-worker-default")
-    # Redis cache DB (DB 2) — heartbeat 키 저장용
+    # Redis cache DB (DB 2) — 워커 heartbeat 신호 저장용
     REDIS_CACHE_URL: str = os.environ.get("REDIS_CACHE_URL", "redis://localhost:6379/2")
 
 

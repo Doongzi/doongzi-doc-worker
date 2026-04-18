@@ -210,6 +210,80 @@ class IrosSearchSweepBot(SimpleIrosBot):
         self.logger.info(f"결과 저장: {out_path} (count={len(results)})")
         return results
 
+    def sweep_db_all(self, results_dir: str, limit: int | None = None) -> dict:
+        """DB nest 전체를 베이스라인(프로덕션) 입력으로 검색한다.
+
+        - 입력은 worker.registry_address.build_registry_search_address 결과.
+        - results_dir/<key>.json이 이미 있으면 skip (재실행 idempotent).
+        - 실행 중 실패해도 다음 실행에서 남은 건만 이어서 처리 가능.
+        - limit 지정 시 앞에서 N건만 처리 (디버그·부분 실행용).
+        """
+        from utils.research.db_loader import fetch_all_nests
+
+        os.makedirs(results_dir, exist_ok=True)
+        nests = fetch_all_nests()
+        if limit is not None:
+            nests = nests[:limit]
+        self.logger.info(
+            f"===== sweep_db_all 시작 - total={len(nests)}, results_dir={results_dir} ====="
+        )
+
+        to_run = []
+        skipped = 0
+        for n in nests:
+            target = os.path.join(results_dir, f"{n.key}.json")
+            if os.path.exists(target):
+                skipped += 1
+                continue
+            to_run.append(n)
+        self.logger.info(f"dedupe: skipped={skipped}, to_run={len(to_run)}")
+
+        if not to_run:
+            return {"total": len(nests), "skipped": skipped, "processed": 0, "failed": 0}
+
+        nav_ok = self._open_search_page()
+        processed = 0
+        failed = 0
+        for idx, n in enumerate(to_run):
+            if not nav_ok:
+                record = {
+                    "index": idx,
+                    "nest_id": n.nest_id,
+                    "key": n.key,
+                    "address_road": n.address_road,
+                    "address_detail": n.address_detail,
+                    "search_address": n.search_address,
+                    "reused_session": idx > 0,
+                    "status": "NAVIGATION_FAILED",
+                    "row_count": 0,
+                    "rows": [],
+                }
+            else:
+                r = self._run_one(n.search_address, idx=idx, reuse=idx > 0)
+                record = {
+                    "index": idx,
+                    "nest_id": n.nest_id,
+                    "key": n.key,
+                    "address_road": n.address_road,
+                    "address_detail": n.address_detail,
+                    "search_address": n.search_address,
+                    **{k: v for k, v in r.items() if k not in ("index", "address", "cleaned_address")},
+                }
+                if record["status"] != "OK":
+                    failed += 1
+            with open(os.path.join(results_dir, f"{n.key}.json"), "w", encoding="utf-8") as f:
+                json.dump(record, f, ensure_ascii=False, indent=2)
+            processed += 1
+
+        summary = {
+            "total": len(nests),
+            "skipped": skipped,
+            "processed": processed,
+            "failed": failed,
+        }
+        self.logger.info(f"sweep_db_all 완료: {summary}")
+        return summary
+
 
 def main() -> None:
     # 세션 재사용 검증용: 전혀 다른 지역 2개를 연달아 검색.
@@ -221,6 +295,21 @@ def main() -> None:
     bot = IrosSearchSweepBot(headless=False)
     try:
         bot.sweep_many(test_addresses)
+    finally:
+        try:
+            bot.driver.quit()
+        except Exception:
+            pass
+
+
+def main_db() -> None:
+    """DB 전수조회 엔트리. 결과는 ~/doongzi_debug_outputs/iros_sweep_results/."""
+    results_dir = os.path.join(
+        os.path.expanduser("~"), "doongzi_debug_outputs", "iros_sweep_results"
+    )
+    bot = IrosSearchSweepBot(headless=True)
+    try:
+        bot.sweep_db_all(results_dir)
     finally:
         try:
             bot.driver.quit()

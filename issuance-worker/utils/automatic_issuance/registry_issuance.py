@@ -3,7 +3,6 @@ import logging
 import os
 import re
 import shutil
-import tempfile
 import time
 from collections.abc import Callable
 
@@ -88,7 +87,7 @@ class SimpleIrosBot:
         self.headless = headless
         self.timestamp = time.strftime("%Y%m%d_%H%M%S")
         self.session_dir = os.path.join(
-            tempfile.gettempdir(),
+            os.path.expanduser("~"),
             "doongzi_debug_outputs",
             f"simple_run_{self.timestamp}",
         )

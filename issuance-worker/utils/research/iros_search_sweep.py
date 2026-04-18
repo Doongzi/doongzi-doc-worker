@@ -54,24 +54,36 @@ class IrosSearchSweepBot(SimpleIrosBot):
             "주소 입력란 존재 확인",
         )
 
+    def _submit_search_and_wait(self, address: str, grid_timeout: int) -> bool:
+        """주소 입력 → RETURN → 로딩 오버레이 종료 대기 → 그리드 렌더 확인.
+
+        재검색 시 기존 10개 grid_body_row가 남아 있어 wait_for_grid_ready만으로는
+        stale DOM을 걸러낼 수 없다. wait_for_loading + sleep으로 DOM 교체 여유 확보.
+        """
+        cleaned = self.preprocess_address(address)
+        addr_input = self.wait.until(
+            EC.presence_of_element_located((By.XPATH, self.XPATH_ADDRESS_INPUT))
+        )
+        addr_input.click()
+        addr_input.clear()
+        addr_input.send_keys(cleaned + Keys.RETURN)
+        time.sleep(self.SLEEP_INPUT)
+        self.wait_for_loading(timeout=15)
+        time.sleep(1)
+        return self.wait_for_grid_ready(self.SRCH_GRID, timeout=grid_timeout)
+
     def _search_address(self, address: str) -> bool:
+        wait_ok = {"value": False}
+
         def step3() -> None:
-            cleaned = self.preprocess_address(address)
-            addr_input = self.wait.until(
-                EC.presence_of_element_located((By.XPATH, self.XPATH_ADDRESS_INPUT))
-            )
-            addr_input.click()
-            addr_input.send_keys(cleaned + Keys.RETURN)
-            if not self.wait_for_grid_ready(self.SRCH_GRID, timeout=30):
-                self.logger.warning("그리드 렌더링 대기 실패 → sleep(2) 폴백")
-                time.sleep(2)
+            wait_ok["value"] = self._submit_search_and_wait(address, grid_timeout=10)
 
         return self.run_step(
             3,
             "search_result",
             step3,
-            lambda: self.element_exists(By.ID, self.SRCH_GRID),
-            "검색 결과 그리드 컨테이너 존재 확인",
+            lambda: wait_ok["value"],
+            "검색 결과 그리드 행 렌더링 확인",
         )
 
     def _collect_rows(self) -> list[dict]:
@@ -94,40 +106,121 @@ class IrosSearchSweepBot(SimpleIrosBot):
                 collected.append({"index": idx, "cells": [], "error": str(e)})
         return collected
 
-    def sweep_one(self, address: str) -> dict:
-        self.logger.info(f"===== sweep_one 시작 - address: {address} =====")
-        status = "OK"
-        if not self._open_search_page():
-            status = "NAVIGATION_FAILED"
-            rows: list[dict] = []
-        elif not self._search_address(address):
-            status = "SEARCH_FAILED"
-            rows = []
-        else:
-            rows = self._collect_rows()
+    def _research(self, address: str, idx: int) -> bool:
+        """세션 재사용: 이미 열린 검색 페이지의 input만 교체해 재검색한다."""
+        wait_ok = {"value": False}
 
-        result = {
+        def step() -> None:
+            wait_ok["value"] = self._submit_search_and_wait(address, grid_timeout=10)
+
+        return self.run_step(
+            100 + idx,
+            f"research_{idx:02d}",
+            step,
+            lambda: wait_ok["value"],
+            "재검색 결과 그리드 행 렌더링 확인",
+        )
+
+    def _restart_browser(self) -> None:
+        """현 브라우저 세션을 폐기하고 새로 띄운다. 긴 타임아웃 대신 빠른 재시도 용도."""
+        self.logger.warning("브라우저 세션 재시작")
+        try:
+            self.driver.quit()
+        except Exception as e:
+            self.logger.warning(f"driver.quit 실패(무시): {e}")
+        self._init_driver()
+
+    def _run_one(self, address: str, idx: int, reuse: bool, max_retries: int = 1) -> dict:
+        attempt = 0
+        status = "OK"
+        rows: list[dict] = []
+        current_reuse = reuse
+        while True:
+            searched = (
+                self._research(address, idx)
+                if current_reuse
+                else self._search_address(address)
+            )
+            if searched:
+                rows = self._collect_rows()
+                status = "OK"
+                break
+            attempt += 1
+            if attempt > max_retries:
+                status = "RETRY_EXHAUSTED"
+                break
+            self._restart_browser()
+            if not self._open_search_page():
+                status = "NAVIGATION_FAILED"
+                break
+            current_reuse = False  # 재시작 후엔 새 세션이라 첫 검색
+        return {
+            "index": idx,
             "address": address,
             "cleaned_address": self.preprocess_address(address),
+            "reused_session": reuse,
+            "attempts": attempt + 1,
             "status": status,
             "row_count": len(rows),
             "rows": rows,
         }
+
+    def sweep_one(self, address: str) -> dict:
+        self.logger.info(f"===== sweep_one 시작 - address: {address} =====")
+        if not self._open_search_page():
+            result = {
+                "index": 0,
+                "address": address,
+                "cleaned_address": self.preprocess_address(address),
+                "reused_session": False,
+                "status": "NAVIGATION_FAILED",
+                "row_count": 0,
+                "rows": [],
+            }
+        else:
+            result = self._run_one(address, idx=0, reuse=False)
         out_path = os.path.join(self.session_dir, "result.json")
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
-        self.logger.info(f"결과 저장: {out_path} (rows={len(rows)})")
+        self.logger.info(f"결과 저장: {out_path}")
         return result
+
+    def sweep_many(self, addresses: list[str]) -> list[dict]:
+        self.logger.info(f"===== sweep_many 시작 - count={len(addresses)} =====")
+        results: list[dict] = []
+        nav_ok = self._open_search_page()
+        for idx, addr in enumerate(addresses):
+            if not nav_ok:
+                results.append(
+                    {
+                        "index": idx,
+                        "address": addr,
+                        "cleaned_address": self.preprocess_address(addr),
+                        "reused_session": idx > 0,
+                        "status": "NAVIGATION_FAILED",
+                        "row_count": 0,
+                        "rows": [],
+                    }
+                )
+                continue
+            results.append(self._run_one(addr, idx=idx, reuse=idx > 0))
+        out_path = os.path.join(self.session_dir, "results.json")
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(results, f, ensure_ascii=False, indent=2)
+        self.logger.info(f"결과 저장: {out_path} (count={len(results)})")
+        return results
 
 
 def main() -> None:
+    # 세션 재사용 검증용: 전혀 다른 지역 2개를 연달아 검색.
+    # 2번째 결과가 1번째와 다른 지역이어야 재사용 성공.
     test_addresses = [
         "서울특별시 금천구 디지털로12길 15 1130호",
+        "서울특별시 중구 세종대로 110",
     ]
     bot = IrosSearchSweepBot(headless=False)
     try:
-        for addr in test_addresses:
-            bot.sweep_one(addr)
+        bot.sweep_many(test_addresses)
     finally:
         try:
             bot.driver.quit()

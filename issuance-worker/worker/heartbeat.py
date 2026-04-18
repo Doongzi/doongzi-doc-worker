@@ -49,7 +49,7 @@ def _run_heartbeat(worker_id: str, redis_url: str) -> None:
             payload = json.dumps({
                 "worker_id": worker_id,
                 "last_heartbeat_at": datetime.now(timezone.utc).isoformat(),
-                "status": "idle",
+                "status": "alive",
             })
             client.setex(key, HEARTBEAT_TTL_SECONDS, payload)
             logger.debug("Heartbeat sent: key=%s", key)

@@ -35,3 +35,5 @@ class OcrTask(Base, TimestampMixin):
     error_code: Mapped[OcrErrorCodeEnum | None] = mapped_column(
         Enum(OcrErrorCodeEnum, native_enum=False)
     )
+    # PROCESSING 전환 시 ocr-worker가 자신의 ID를 기록. beat의 워커 생존 확인에 사용
+    worker_id: Mapped[str | None] = mapped_column(String(255), nullable=True)

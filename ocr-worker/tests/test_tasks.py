@@ -27,6 +27,7 @@ fake_config_module = types.ModuleType("worker.config")
 fake_config_module.settings = SimpleNamespace(
     LAYOUT_DEVICE="gpu:0",
     TORCH_DEVICE="cuda",
+    WORKER_ID="ocr-worker-test",
 )
 
 fake_s3_module = types.ModuleType("worker.s3")
@@ -91,6 +92,7 @@ class OcrWorkerTaskTests(unittest.TestCase):
         self.assertEqual(update_status.call_count, 2)
         self.assertEqual(update_status.call_args_list[0].args[:2], ("ocr-task-1", "PROCESSING"))
         self.assertEqual(update_status.call_args_list[0].kwargs["celery_task_id"], "celery-task-1")
+        self.assertEqual(update_status.call_args_list[0].kwargs["worker_id"], "ocr-worker-test")
         self.assertEqual(update_status.call_args_list[1].args[:2], ("ocr-task-1", "SUCCESS"))
         self.assertEqual(update_status.call_args_list[1].kwargs["celery_task_id"], "celery-task-1")
         send_notification.assert_called_once_with("file-1", "SUCCESS")

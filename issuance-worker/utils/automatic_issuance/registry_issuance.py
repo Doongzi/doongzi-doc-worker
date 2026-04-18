@@ -59,7 +59,12 @@ class SimpleIrosBot:
     SLEEP_GRID_RENDER = 5  # 그리드 렌더링 대기
     SLEEP_POPUP = 5  # 팝업 등장/닫힘 대기
 
-    def __init__(self, headless: bool = True, download_dir: str | None = None) -> None:
+    def __init__(
+        self,
+        headless: bool = True,
+        download_dir: str | None = None,
+        session_prefix: str = "simple_run",
+    ) -> None:
         """
         IROS 자동화 봇을 초기화합니다.
 
@@ -89,7 +94,7 @@ class SimpleIrosBot:
         self.session_dir = os.path.join(
             os.path.expanduser("~"),
             "doongzi_debug_outputs",
-            f"simple_run_{self.timestamp}",
+            f"{session_prefix}_{self.timestamp}",
         )
         os.makedirs(self.session_dir, exist_ok=True)
 

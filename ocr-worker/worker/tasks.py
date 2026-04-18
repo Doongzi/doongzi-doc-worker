@@ -54,6 +54,7 @@ def process_registry_document(self, file_id: str, s3_key: str, ocr_task_id: str)
             ocr_task_id,
             "PROCESSING",
             celery_task_id=celery_task_id,
+            worker_id=settings.WORKER_ID,
         )
 
         # ML 의존성이 무거우므로 task 실행 시점에 lazy import

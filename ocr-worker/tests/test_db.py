@@ -69,9 +69,43 @@ class OcrWorkerDbTests(unittest.TestCase):
         self.assertIn("WHERE id = %s", cursor.query)
         self.assertEqual(
             cursor.params,
-            ("PROCESSING", None, "celery-task-1", "ocr-task-1"),
+            ("PROCESSING", None, "celery-task-1", None, "ocr-task-1"),
         )
         self.assertTrue(conn.closed)
+
+    def test_update_ocr_task_status_passes_worker_id(self):
+        """worker_id가 전달되면 SQL 파라미터에 포함됩니다."""
+        cursor = _FakeCursor(rowcount=1)
+        conn = _FakeConnection(cursor)
+
+        with patch.object(ocr_db.psycopg2, "connect", return_value=conn):
+            ocr_db.update_ocr_task_status(
+                ocr_task_id="ocr-task-2",
+                status="PROCESSING",
+                celery_task_id="celery-task-2",
+                worker_id="ocr-worker-1",
+            )
+
+        self.assertIn("worker_id", cursor.query)
+        self.assertEqual(
+            cursor.params,
+            ("PROCESSING", None, "celery-task-2", "ocr-worker-1", "ocr-task-2"),
+        )
+
+    def test_update_ocr_task_status_worker_id_none_by_default(self):
+        """worker_id 생략 시 None으로 전달되어 COALESCE로 기존 값이 유지됩니다."""
+        cursor = _FakeCursor(rowcount=1)
+        conn = _FakeConnection(cursor)
+
+        with patch.object(ocr_db.psycopg2, "connect", return_value=conn):
+            ocr_db.update_ocr_task_status(
+                ocr_task_id="ocr-task-3",
+                status="FAILED",
+                error_code="OCR_FAILED",
+            )
+
+        # worker_id 위치(인덱스 3)가 None
+        self.assertIsNone(cursor.params[3])
 
 
 if __name__ == "__main__":

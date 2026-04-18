@@ -46,6 +46,8 @@ class IssuanceTask(Base, TimestampMixin):
     error_code: Mapped[IssuanceErrorCodeEnum | None] = mapped_column(
         Enum(IssuanceErrorCodeEnum, native_enum=False)
     )
+    # PROCESSING 전환 시 issuance-worker가 자신의 ID를 기록. beat가 워커 heartbeat 키 조회 시 사용
+    worker_id: Mapped[str | None] = mapped_column(String, nullable=True)
     triggered_by: Mapped[IssuanceTriggeredByEnum] = mapped_column(
         Enum(IssuanceTriggeredByEnum, native_enum=False, length=20),
         default=IssuanceTriggeredByEnum.AUTO,

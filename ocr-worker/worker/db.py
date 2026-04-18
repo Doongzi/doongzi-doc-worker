@@ -30,6 +30,7 @@ def update_ocr_task_status(
     status: str,
     error_code: str | None = None,
     celery_task_id: str | None = None,
+    worker_id: str | None = None,
 ) -> None:
     """ocr_task 테이블의 status / error_code를 ocr_task_id 기준으로 업데이트합니다.
 
@@ -47,10 +48,11 @@ def update_ocr_task_status(
                            SET status     = %s,
                                error_code = %s,
                                celery_task_id = COALESCE(%s, celery_task_id),
+                               worker_id  = COALESCE(%s, worker_id),
                                updated_at = NOW()
                          WHERE id = %s
                         """,
-                        (status, error_code, celery_task_id, ocr_task_id),
+                        (status, error_code, celery_task_id, worker_id, ocr_task_id),
                     )
                     if cur.rowcount == 0:
                         logger.warning(
@@ -59,10 +61,11 @@ def update_ocr_task_status(
                         )
                         return
             logger.info(
-                "ocr_task updated: ocr_task_id=%s, status=%s%s%s",
+                "ocr_task updated: ocr_task_id=%s, status=%s%s%s%s",
                 ocr_task_id,
                 status,
                 f", celery_task_id={celery_task_id}" if celery_task_id else "",
+                f", worker_id={worker_id}" if worker_id else "",
                 f", error_code={error_code}" if error_code else "",
             )
         finally:

@@ -17,6 +17,7 @@ from celery import Task, shared_task
 from sqlalchemy import select
 
 from worker.celery_app import celery_app
+from worker.config import get_settings
 from worker.db import get_session_factory
 from worker.notification import create_and_publish_notification, create_and_publish_notification_sync
 from worker.registry_address import build_registry_search_address
@@ -111,6 +112,7 @@ async def _set_task_processing(task_id: uuid.UUID) -> tuple[str, str | None, uui
             raise RuntimeError(f"Nest not found: {issuance_task.nest_id}")
 
         issuance_task.status = TaskStatusEnum.PROCESSING
+        issuance_task.worker_id = get_settings().WORKER_ID
         await session.commit()
 
         return nest.address_road, nest.address_detail, issuance_task.nest_id

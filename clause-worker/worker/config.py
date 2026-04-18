@@ -28,6 +28,11 @@ class Settings:
     RETRIEVAL_TOP_K: int = int(os.environ.get("RETRIEVAL_TOP_K", "20"))
     RERANK_TOP_N: int = int(os.environ.get("RERANK_TOP_N", "5"))
 
+    # 워커 식별자 (워커 heartbeat 키에 사용)
+    WORKER_ID: str = os.environ.get("WORKER_ID", "clause-worker-default")
+    # Redis cache DB (DB 2) — 워커 heartbeat 신호 저장용
+    REDIS_CACHE_URL: str = os.environ.get("REDIS_CACHE_URL", "redis://localhost:6379/2")
+
 
 @lru_cache
 def get_settings() -> Settings:

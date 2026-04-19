@@ -1,20 +1,30 @@
 import psycopg2
+import psycopg2.pool
 from psycopg2.extras import RealDictCursor
 
 from worker.config import get_settings
 
+_pool: psycopg2.pool.ThreadedConnectionPool | None = None
+
+
+def _get_pool() -> psycopg2.pool.ThreadedConnectionPool:
+    global _pool
+    if _pool is None:
+        settings = get_settings()
+        _pool = psycopg2.pool.ThreadedConnectionPool(
+            minconn=1,
+            maxconn=2,
+            dsn=settings.DATABASE_URL,
+            cursor_factory=RealDictCursor,
+            options="-c search_path=rag,public",
+            connect_timeout=3,
+        )
+    return _pool
+
 
 def get_connection():
-    """
-    rag 스키마 작업용 psycopg2 커넥션 반환.
-    Celery task 내에서 호출 시마다 새 커넥션 생성 (NullPool 패턴).
-    search_path를 rag로 설정해 테이블명에 prefix 생략 가능.
-    """
-    settings = get_settings()
-    conn = psycopg2.connect(
-        settings.DATABASE_URL,
-        cursor_factory=RealDictCursor,
-        options="-c search_path=rag,public",
-        connect_timeout=3,
-    )
-    return conn
+    return _get_pool().getconn()
+
+
+def release_connection(conn) -> None:
+    _get_pool().putconn(conn)

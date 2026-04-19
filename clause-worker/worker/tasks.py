@@ -1,15 +1,15 @@
 """
 clause.search Celery task.
 
-Input:  clause_text (str) — 사용자가 입력한 특약 문장
-Output: list[dict]        — top-N reranked chunks (ChunkResult 직렬화)
+Input:  clause_texts (list[str]) — 사용자가 입력한 특약 문장 목록
+Output: list[list[dict]]         — 특약별 top-N reranked chunks (ChunkResult 직렬화)
 """
 import logging
 
 from worker.celery_app import celery_app
 from worker.config import get_settings
-from worker.db import get_connection
-from worker.embedder import embed_query, rerank
+from worker.db import get_connection, release_connection
+from worker.embedder import embed_queries, rerank_batch
 
 logger = logging.getLogger("clause.tasks")
 
@@ -19,51 +19,69 @@ RRF_K = 60
 
 
 @celery_app.task(name="clause.search", bind=True, max_retries=2)
-def search(self, clause_text: str) -> list[dict]:
+def search(self, clause_texts: list[str]) -> list[list[dict]]:
     """
-    1. embed_query로 쿼리 벡터 생성 (GPU)
-    2. FTS + pgvector 각각 검색 후 RRF로 결합
-    3. reranker로 top-N 선별 (GPU)
-    4. ChunkResult list 반환
+    특약 목록 전체를 배치로 처리해 GPU 호출을 최소화.
+
+    1. embed_queries: 전체 텍스트 배치 임베딩 (GPU 1회)
+    2. 각 특약마다 hybrid_search_rrf (DB 순차)
+    3. rerank_batch: 전체 (query, passages) 배치 rerank (GPU 1회)
+    4. list[list[dict]] 반환 (입력 순서와 1:1 대응)
     """
     settings = get_settings()
 
     try:
-        query_vector = embed_query(clause_text)
+        query_vectors = embed_queries(clause_texts)
     except Exception as exc:
-        logger.exception("embed_query 실패")
+        logger.exception("embed_queries 실패")
         raise self.retry(exc=exc, countdown=5)
 
+    all_rows: list[list[dict]] = []
     try:
-        rows = _hybrid_search_rrf(query_vector, clause_text, settings.RETRIEVAL_TOP_K)
+        for clause_text, query_vector in zip(clause_texts, query_vectors):
+            rows = _hybrid_search_rrf(query_vector, clause_text, settings.RETRIEVAL_TOP_K)
+            all_rows.append(rows)
     except Exception as exc:
         logger.exception("hybrid_search 실패")
         raise self.retry(exc=exc, countdown=5)
 
-    if not rows:
-        return []
-
-    passages = [r["content"] for r in rows]
-    scores = rerank(clause_text, passages)
-
-    ranked = sorted(
-        zip(rows, scores),
-        key=lambda x: x[1],
-        reverse=True,
-    )[: settings.RERANK_TOP_N]
-
-    return [
-        {
-            "chunk_id": r["chunk_id"],
-            "source_document_id": r["source_document_id"],
-            "title": r["title"],
-            "doc_type": r["doc_type"],
-            "chunk_index": r["chunk_index"],
-            "content": r["content"],
-            "score": float(score),
-        }
-        for r, score in ranked
+    queries_passages = [
+        (clause_text, [r["content"] for r in rows])
+        for clause_text, rows in zip(clause_texts, all_rows)
     ]
+
+    try:
+        all_scores = rerank_batch(queries_passages)
+    except Exception as exc:
+        logger.exception("rerank_batch 실패")
+        raise self.retry(exc=exc, countdown=5)
+
+    results = []
+    for rows, scores in zip(all_rows, all_scores):
+        if not rows:
+            results.append([])
+            continue
+
+        ranked = sorted(
+            zip(rows, scores),
+            key=lambda x: x[1],
+            reverse=True,
+        )[: settings.RERANK_TOP_N]
+
+        results.append([
+            {
+                "chunk_id": r["chunk_id"],
+                "source_document_id": r["source_document_id"],
+                "title": r["title"],
+                "doc_type": r["doc_type"],
+                "chunk_index": r["chunk_index"],
+                "content": r["content"],
+                "score": float(score),
+            }
+            for r, score in ranked
+        ])
+
+    return results
 
 
 def _hybrid_search_rrf(query_vector: list[float], query_text: str, top_k: int) -> list[dict]:
@@ -116,7 +134,7 @@ def _hybrid_search_rrf(query_vector: list[float], query_text: str, top_k: int) -
             cur.execute(sql, {"query": query_text, "vector": query_vector, "candidate_k": top_k * 2})
             rows = [dict(r) for r in cur.fetchall()]
     finally:
-        conn.close()
+        release_connection(conn)
 
     fts_results = [r for r in rows if r["src"] == "fts"]
     vec_results = [r for r in rows if r["src"] == "vec"]

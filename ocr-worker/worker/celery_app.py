@@ -1,7 +1,10 @@
 import ssl
 
 from celery import Celery
+from celery.signals import worker_ready, worker_shutdown
+
 from worker.config import settings
+from worker.heartbeat import start_heartbeat, stop_heartbeat
 
 celery_app = Celery(
     "ocr_worker",
@@ -21,3 +24,13 @@ celery_app.conf.update(
     worker_prefetch_multiplier=1, # concurrency=1이므로 1개씩만 가져옴
     task_routes={"ocr.*": {"queue": "ocr"}},
 )
+
+
+@worker_ready.connect
+def on_worker_ready(**kwargs):
+    start_heartbeat()
+
+
+@worker_shutdown.connect
+def on_worker_shutdown(**kwargs):
+    stop_heartbeat()

@@ -20,5 +20,10 @@ class Settings:
     LAYOUT_DEVICE: str = os.environ.get("LAYOUT_DEVICE", "gpu:0")
     TORCH_DEVICE: str  = os.environ.get("TORCH_DEVICE", "cuda")
 
+    # 워커 식별자 (워커 heartbeat 키에 사용)
+    WORKER_ID: str = os.environ.get("WORKER_ID", "ocr-worker-default")
+    # Redis cache DB (DB 2) — 워커 heartbeat 신호 저장용
+    REDIS_CACHE_URL: str = os.environ.get("REDIS_CACHE_URL", "redis://localhost:6379/2")
+
 
 settings = Settings()

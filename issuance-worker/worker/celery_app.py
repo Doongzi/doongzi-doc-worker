@@ -2,8 +2,10 @@
 import ssl
 
 from celery import Celery
+from celery.signals import worker_ready, worker_shutdown
 
 from worker.config import get_settings
+from worker.heartbeat import start_heartbeat, stop_heartbeat
 
 settings = get_settings()
 
@@ -32,3 +34,13 @@ if settings.REDIS_TLS:
     _ssl = {"ssl_cert_reqs": ssl.CERT_NONE}
     celery_app.conf.broker_use_ssl = _ssl
     celery_app.conf.redis_backend_use_ssl = _ssl
+
+
+@worker_ready.connect
+def on_worker_ready(**kwargs):
+    start_heartbeat()
+
+
+@worker_shutdown.connect
+def on_worker_shutdown(**kwargs):
+    stop_heartbeat()

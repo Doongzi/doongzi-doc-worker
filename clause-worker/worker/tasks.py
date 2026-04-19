@@ -1,8 +1,9 @@
 """
 clause.search Celery task.
 
-Input:  clause_text (str) — 사용자가 입력한 특약 문장
-Output: list[dict]        — top-N reranked chunks (ChunkResult 직렬화)
+Input:  clause_task_id (str) — public.clause_task PK (UUID 문자열)
+        clause_text    (str) — 사용자가 입력한 특약 문장
+Output: list[dict]           — top-N reranked chunks (ChunkResult 직렬화)
 """
 import logging
 
@@ -18,26 +19,61 @@ VEC_WEIGHT = 0.6
 RRF_K = 60
 
 
+def _update_clause_task(clause_task_id: str, status: str, error_code: str | None = None, worker_id: str | None = None) -> None:
+    """public.clause_task 상태 업데이트 (search_path에 public 포함)."""
+    fields = ["status = %(status)s", "updated_at = NOW()"]
+    params: dict = {"status": status, "task_id": clause_task_id}
+
+    if error_code is not None:
+        fields.append("error_code = %(error_code)s")
+        params["error_code"] = error_code
+
+    if worker_id is not None:
+        fields.append("worker_id = %(worker_id)s")
+        params["worker_id"] = worker_id
+
+    sql = f"UPDATE clause_task SET {', '.join(fields)} WHERE id = %(task_id)s::uuid"
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+        conn.commit()
+    finally:
+        conn.close()
+
+
 @celery_app.task(name="clause.search", bind=True, max_retries=2)
-def search(self, clause_text: str) -> list[dict]:
+def search(self, clause_task_id: str, clause_text: str) -> list[dict]:
     """
-    1. embed_query로 쿼리 벡터 생성 (GPU)
-    2. FTS + pgvector 각각 검색 후 RRF로 결합
-    3. reranker로 top-N 선별 (GPU)
-    4. ChunkResult list 반환
+    1. PROCESSING + worker_id를 public.clause_task에 기록
+    2. embed_query로 쿼리 벡터 생성 (GPU)
+    3. FTS + pgvector 각각 검색 후 RRF로 결합
+    4. reranker로 top-N 선별 (GPU)
+    5. ChunkResult list 반환 → chain의 process_llm task로 전달
     """
     settings = get_settings()
+
+    _update_clause_task(
+        clause_task_id,
+        status="PROCESSING",
+        worker_id=settings.WORKER_ID,
+    )
 
     try:
         query_vector = embed_query(clause_text)
     except Exception as exc:
-        logger.exception("embed_query 실패")
+        logger.exception("embed_query 실패: clause_task_id=%s", clause_task_id)
+        if self.request.retries >= self.max_retries:
+            _update_clause_task(clause_task_id, status="FAILED", error_code="ANALYSIS_FAILED")
         raise self.retry(exc=exc, countdown=5)
 
     try:
         rows = _hybrid_search_rrf(query_vector, clause_text, settings.RETRIEVAL_TOP_K)
     except Exception as exc:
-        logger.exception("hybrid_search 실패")
+        logger.exception("hybrid_search 실패: clause_task_id=%s", clause_task_id)
+        if self.request.retries >= self.max_retries:
+            _update_clause_task(clause_task_id, status="FAILED", error_code="ANALYSIS_FAILED")
         raise self.retry(exc=exc, countdown=5)
 
     if not rows:

@@ -21,17 +21,32 @@ def get_reranker_model() -> CrossEncoder:
     return CrossEncoder(settings.RERANKER_MODEL)
 
 
-def embed_query(text: str) -> list[float]:
-    """단일 쿼리 텍스트를 임베딩 벡터로 변환."""
+def embed_queries(texts: list[str]) -> list[list[float]]:
+    """여러 쿼리 텍스트를 배치로 임베딩. GPU forward pass 1회."""
     model = get_embed_model()
-    # multilingual-e5는 "query: " prefix 필요
-    vector = model.encode(f"query: {text}", normalize_embeddings=True)
-    return vector.tolist()
+    vectors = model.encode(
+        [f"query: {t}" for t in texts],
+        normalize_embeddings=True,
+    )
+    return vectors.tolist()
 
 
-def rerank(query: str, passages: list[str]) -> list[float]:
-    """쿼리-패시지 쌍의 relevance 점수 반환."""
+def rerank_batch(queries_passages: list[tuple[str, list[str]]]) -> list[list[float]]:
+    """
+    여러 (query, passages) 쌍을 배치로 rerank. GPU forward pass 1회.
+
+    반환값: 입력 순서와 동일한 list[list[float]]
+    """
     model = get_reranker_model()
-    pairs = [[query, p] for p in passages]
-    scores = model.predict(pairs)
-    return scores.tolist()
+    all_pairs: list[list[str]] = []
+    offsets: list[tuple[int, int]] = []
+
+    for query, passages in queries_passages:
+        offsets.append((len(all_pairs), len(passages)))
+        all_pairs.extend([query, p] for p in passages)
+
+    if not all_pairs:
+        return [[] for _ in queries_passages]
+
+    all_scores: list[float] = model.predict(all_pairs).tolist()
+    return [all_scores[start : start + length] for start, length in offsets]

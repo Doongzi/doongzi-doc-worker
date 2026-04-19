@@ -25,7 +25,6 @@ import logging
 import os
 import re
 import shutil
-import tempfile
 import time
 from collections.abc import Callable
 
@@ -85,7 +84,7 @@ class BuildingLedgerBot:
         )
         self.timestamp = time.strftime("%Y%m%d_%H%M%S")
         self.session_dir = os.path.join(
-            tempfile.gettempdir(),
+            os.path.expanduser("~"),
             "doongzi_debug_outputs",
             f"building_ledger_{self.timestamp}",
         )

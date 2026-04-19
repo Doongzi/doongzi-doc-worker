@@ -55,11 +55,6 @@ class IrosSearchSweepBot(SimpleIrosBot):
         )
 
     def _submit_search_and_wait(self, address: str, grid_timeout: int) -> bool:
-        """주소 입력 → RETURN → 로딩 오버레이 종료 대기 → 그리드 렌더 확인.
-
-        재검색 시 기존 10개 grid_body_row가 남아 있어 wait_for_grid_ready만으로는
-        stale DOM을 걸러낼 수 없다. wait_for_loading + sleep으로 DOM 교체 여유 확보.
-        """
         cleaned = self.preprocess_address(address)
         addr_input = self.wait.until(
             EC.presence_of_element_located((By.XPATH, self.XPATH_ADDRESS_INPUT))
@@ -68,6 +63,22 @@ class IrosSearchSweepBot(SimpleIrosBot):
         addr_input.clear()
         addr_input.send_keys(cleaned + Keys.RETURN)
         time.sleep(self.SLEEP_INPUT)
+        # 도로명-only variant 검색은 결과가 많아 message_popup이 뜬다.
+        # ("검색결과가 많아 소재지번 확인이 어려울 수 있습니다 / 확인 / 취소")
+        # prod 봇은 상세주소까지 넣어 결과가 적으므로 이 모달을 타지 않는다.
+        # 모달 렌더링에 수 초 걸리므로 최대 10초 폴링.
+        deadline = time.time() + 10
+        confirm_btn = None
+        while time.time() < deadline:
+            confirm_btn = self.find_visible(
+                "//*[contains(@id, 'message_popup')]//a[contains(@id, 'btn_confirm2')]"
+            )
+            if confirm_btn:
+                break
+            time.sleep(0.3)
+        if confirm_btn:
+            self.smart_click(confirm_btn, "검색결과 많음 안내 확인 버튼")
+            time.sleep(self.SLEEP_INPUT)
         self.wait_for_loading(timeout=15)
         time.sleep(1)
         return self.wait_for_grid_ready(self.SRCH_GRID, timeout=grid_timeout)
@@ -76,7 +87,7 @@ class IrosSearchSweepBot(SimpleIrosBot):
         wait_ok = {"value": False}
 
         def step3() -> None:
-            wait_ok["value"] = self._submit_search_and_wait(address, grid_timeout=10)
+            wait_ok["value"] = self._submit_search_and_wait(address, grid_timeout=30)
 
         return self.run_step(
             3,
@@ -111,7 +122,7 @@ class IrosSearchSweepBot(SimpleIrosBot):
         wait_ok = {"value": False}
 
         def step() -> None:
-            wait_ok["value"] = self._submit_search_and_wait(address, grid_timeout=10)
+            wait_ok["value"] = self._submit_search_and_wait(address, grid_timeout=30)
 
         return self.run_step(
             100 + idx,
@@ -129,6 +140,14 @@ class IrosSearchSweepBot(SimpleIrosBot):
         except Exception as e:
             self.logger.warning(f"driver.quit 실패(무시): {e}")
         self._init_driver()
+
+    def _safe_open_search_page(self) -> bool:
+        """MainPageLoadError 등 예외도 False로 흡수해 sweep 루프가 죽지 않게 한다."""
+        try:
+            return self._open_search_page()
+        except Exception as e:
+            self.logger.warning(f"_open_search_page 실패(무시하고 계속): {e}")
+            return False
 
     def _run_one(self, address: str, idx: int, reuse: bool, max_retries: int = 1) -> dict:
         attempt = 0
@@ -210,13 +229,21 @@ class IrosSearchSweepBot(SimpleIrosBot):
         self.logger.info(f"결과 저장: {out_path} (count={len(results)})")
         return results
 
-    def sweep_db_all(self, results_dir: str, limit: int | None = None) -> dict:
+    def sweep_db_all(
+        self,
+        results_dir: str,
+        limit: int | None = None,
+        reuse_session: bool = True,
+    ) -> dict:
         """DB nest 전체를 베이스라인(프로덕션) 입력으로 검색한다.
 
         - 입력은 worker.registry_address.build_registry_search_address 결과.
         - results_dir/<key>.json이 이미 있으면 skip (재실행 idempotent).
         - 실행 중 실패해도 다음 실행에서 남은 건만 이어서 처리 가능.
         - limit 지정 시 앞에서 N건만 처리 (디버그·부분 실행용).
+        - reuse_session=False 시 매 entry마다 main page → 검색 페이지 재진입(step1+2).
+          브라우저 재시작 없이 DOM만 리셋하므로 세션 state는 클리어되고 rate-limit 위험은 낮음.
+          세션 오염 디버깅·클린 데이터 수집용.
         """
         from utils.research.db_loader import fetch_all_nests
 
@@ -225,7 +252,7 @@ class IrosSearchSweepBot(SimpleIrosBot):
         if limit is not None:
             nests = nests[:limit]
         self.logger.info(
-            f"===== sweep_db_all 시작 - total={len(nests)}, results_dir={results_dir} ====="
+            f"===== sweep_db_all 시작 - total={len(nests)}, reuse_session={reuse_session}, results_dir={results_dir} ====="
         )
 
         to_run = []
@@ -241,10 +268,14 @@ class IrosSearchSweepBot(SimpleIrosBot):
         if not to_run:
             return {"total": len(nests), "skipped": skipped, "processed": 0, "failed": 0}
 
-        nav_ok = self._open_search_page()
+        nav_ok = self._safe_open_search_page()
         processed = 0
         failed = 0
         for idx, n in enumerate(to_run):
+            if not reuse_session and idx > 0:
+                self._restart_browser()
+                time.sleep(3)
+                nav_ok = self._safe_open_search_page()
             if not nav_ok:
                 record = {
                     "index": idx,
@@ -253,13 +284,14 @@ class IrosSearchSweepBot(SimpleIrosBot):
                     "address_road": n.address_road,
                     "address_detail": n.address_detail,
                     "search_address": n.search_address,
-                    "reused_session": idx > 0,
+                    "reused_session": reuse_session and idx > 0,
                     "status": "NAVIGATION_FAILED",
                     "row_count": 0,
                     "rows": [],
                 }
             else:
-                r = self._run_one(n.search_address, idx=idx, reuse=idx > 0)
+                reuse = reuse_session and idx > 0
+                r = self._run_one(n.search_address, idx=idx, reuse=reuse)
                 record = {
                     "index": idx,
                     "nest_id": n.nest_id,
@@ -310,6 +342,21 @@ def main_db() -> None:
     bot = IrosSearchSweepBot(headless=True)
     try:
         bot.sweep_db_all(results_dir)
+    finally:
+        try:
+            bot.driver.quit()
+        except Exception:
+            pass
+
+
+def main_db_fresh() -> None:
+    """DB 전수조회 엔트리 (세션 재사용 OFF). 매 entry마다 브라우저 재시작."""
+    results_dir = os.path.join(
+        os.path.expanduser("~"), "doongzi_debug_outputs", "iros_sweep_results"
+    )
+    bot = IrosSearchSweepBot(headless=True)
+    try:
+        bot.sweep_db_all(results_dir, reuse_session=False)
     finally:
         try:
             bot.driver.quit()

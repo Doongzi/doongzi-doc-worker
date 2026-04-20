@@ -32,7 +32,7 @@ def _update_clause_task(clause_task_id: str, status: str, error_code: str | None
         fields.append("worker_id = %(worker_id)s")
         params["worker_id"] = worker_id
 
-    sql = f"UPDATE clause_task SET {', '.join(fields)} WHERE id = %(task_id)s::uuid"
+    sql = f"UPDATE clause_task SET {', '.join(fields)} WHERE id = %(task_id)s::uuid AND status NOT IN ('SUCCESS', 'FAILED')"
 
     conn = get_connection()
     try:

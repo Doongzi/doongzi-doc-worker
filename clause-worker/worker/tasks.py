@@ -1,8 +1,9 @@
 """
 clause.search Celery task.
 
-Input:  clause_texts (list[str]) — 사용자가 입력한 특약 문장 목록
-Output: list[list[dict]]         — 특약별 top-N reranked chunks (ChunkResult 직렬화)
+Input:  clause_task_ids (list[str]) — public.clause_task PK 목록 (UUID 문자열, clause_texts와 1:1)
+        clause_texts    (list[str]) — 분석할 특약 문장 목록
+Output: list[list[dict]]            — 특약별 top-N reranked chunks (ChunkResult 직렬화, 입력 순서와 1:1)
 """
 import logging
 
@@ -43,30 +44,32 @@ def _update_clause_task(clause_task_id: str, status: str, error_code: str | None
 
 
 @celery_app.task(name="clause.search", bind=True, max_retries=2)
-def search(self, clause_texts: list[str]) -> list[list[dict]]:
+def search(self, clause_task_ids: list[str], clause_texts: list[str]) -> list[list[dict]]:
     """
     특약 목록 전체를 배치로 처리해 GPU 호출을 최소화.
 
-    1. embed_queries: 전체 텍스트 배치 임베딩 (GPU 1회)
-    2. 각 특약마다 hybrid_search_rrf (DB 순차)
-    3. rerank_batch: 전체 (query, passages) 배치 rerank (GPU 1회)
-    4. list[list[dict]] 반환 (입력 순서와 1:1 대응)
+    1. 전체 task PROCESSING 전환 + worker_id 기록
+    2. embed_queries: 전체 텍스트 배치 임베딩 (GPU 1회)
+    3. 각 특약마다 hybrid_search_rrf (DB 순차)
+    4. rerank_batch: 전체 (query, passages) 배치 rerank (GPU 1회)
+    5. list[list[dict]] 반환 (입력 순서와 1:1 대응)
     """
     settings = get_settings()
 
-    _update_clause_task(
-        clause_task_id,
-        status="PROCESSING",
-        worker_id=settings.WORKER_ID,
-    )
+    for clause_task_id in clause_task_ids:
+        _update_clause_task(
+            clause_task_id,
+            status="PROCESSING",
+            worker_id=settings.WORKER_ID,
+        )
 
     try:
         query_vectors = embed_queries(clause_texts)
     except Exception as exc:
-        logger.exception("embed_query 실패: clause_task_id=%s", clause_task_id)
-        if self.request.retries >= self.max_retries:
-            _update_clause_task(clause_task_id, status="FAILED", error_code="ANALYSIS_FAILED")
         logger.exception("embed_queries 실패")
+        if self.request.retries >= self.max_retries:
+            for clause_task_id in clause_task_ids:
+                _update_clause_task(clause_task_id, status="FAILED", error_code="ANALYSIS_FAILED")
         raise self.retry(exc=exc, countdown=5)
 
     all_rows: list[list[dict]] = []
@@ -75,9 +78,10 @@ def search(self, clause_texts: list[str]) -> list[list[dict]]:
             rows = _hybrid_search_rrf(query_vector, clause_text, settings.RETRIEVAL_TOP_K)
             all_rows.append(rows)
     except Exception as exc:
-        logger.exception("hybrid_search 실패: clause_task_id=%s", clause_task_id)
+        logger.exception("hybrid_search 실패")
         if self.request.retries >= self.max_retries:
-            _update_clause_task(clause_task_id, status="FAILED", error_code="ANALYSIS_FAILED")
+            for clause_task_id in clause_task_ids:
+                _update_clause_task(clause_task_id, status="FAILED", error_code="ANALYSIS_FAILED")
         raise self.retry(exc=exc, countdown=5)
 
     queries_passages = [

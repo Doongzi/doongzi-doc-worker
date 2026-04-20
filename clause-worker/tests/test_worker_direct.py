@@ -31,9 +31,16 @@ TEST_CLAUSES = [
 ]
 
 
-def send_and_wait(clause: str) -> list[dict]:
+DUMMY_TASK_IDS = [f"00000000-0000-0000-0000-{i:012d}" for i in range(len(TEST_CLAUSES))]
+
+
+def send_and_wait(clause_task_ids: list[str], clause_texts: list[str]) -> list[list[dict]]:
     """clause.search task 발행 후 결과 반환."""
-    result = celery_app.send_task("clause.search", args=[clause], queue="clause")
+    result = celery_app.send_task(
+        "clause.search",
+        args=[clause_task_ids, clause_texts],
+        queue="clause",
+    )
     print(f"  task_id: {result.id}")
 
     deadline = time.time() + TIMEOUT_SEC
@@ -53,9 +60,11 @@ def send_and_wait(clause: str) -> list[dict]:
 
 def main():
     clause = TEST_CLAUSES[0]
+    task_id = DUMMY_TASK_IDS[0]
     print(f"\n[입력] {clause}")
 
-    chunks = send_and_wait(clause)
+    all_chunks = send_and_wait([task_id], [clause])
+    chunks = all_chunks[0]
 
     print(f"\n[결과] {len(chunks)}개 chunk 반환")
     for i, c in enumerate(chunks, 1):
@@ -79,9 +88,11 @@ try:
         def test_search_returns_relevant_chunks(self):
             """clause.search task가 관련 chunk를 반환하는지 검증."""
             clause = TEST_CLAUSES[0]
+            task_id = DUMMY_TASK_IDS[0]
             print(f"\n[입력] {clause}")
 
-            chunks = send_and_wait(clause)
+            all_chunks = send_and_wait([task_id], [clause])
+            chunks = all_chunks[0]
 
             print(f"[결과] {len(chunks)}개 chunk 반환")
             for i, c in enumerate(chunks, 1):
@@ -91,11 +102,14 @@ try:
             assert all("content" in c and "title" in c and "score" in c for c in chunks)
 
         def test_multiple_clauses(self):
-            """여러 특약 문장에 대해 모두 결과가 반환되는지 검증."""
-            for clause in TEST_CLAUSES:
-                print(f"\n[입력] {clause}")
-                chunks = send_and_wait(clause)
-                print(f"[결과] {len(chunks)}개 chunk")
+            """여러 특약 문장에 대해 배치 결과가 입력 순서와 1:1 대응되는지 검증."""
+            print(f"\n[입력] {len(TEST_CLAUSES)}개 특약")
+
+            all_chunks = send_and_wait(DUMMY_TASK_IDS, TEST_CLAUSES)
+
+            assert len(all_chunks) == len(TEST_CLAUSES), "결과 수가 입력 수와 다름"
+            for clause, chunks in zip(TEST_CLAUSES, all_chunks):
+                print(f"  {clause[:30]} → {len(chunks)}개 chunk")
                 assert len(chunks) > 0, f"결과 없음: {clause}"
 
 except ImportError:

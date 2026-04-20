@@ -93,6 +93,9 @@ def search(self, clause_task_ids: list[str], clause_texts: list[str]) -> list[li
         all_scores = rerank_batch(queries_passages)
     except Exception as exc:
         logger.exception("rerank_batch 실패")
+        if self.request.retries >= self.max_retries:
+            for clause_task_id in clause_task_ids:
+                _update_clause_task(clause_task_id, status="FAILED", error_code="ANALYSIS_FAILED")
         raise self.retry(exc=exc, countdown=5)
 
     results = []

@@ -40,7 +40,7 @@ def _update_clause_task(clause_task_id: str, status: str, error_code: str | None
             cur.execute(sql, params)
         conn.commit()
     finally:
-        conn.close()
+        release_connection(conn)
 
 
 @celery_app.task(name="clause.search", bind=True, max_retries=2)

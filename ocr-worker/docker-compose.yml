@@ -3,7 +3,7 @@ services:
     build: .
     image: ocr-worker:latest
     restart: unless-stopped
-    env_file: ${ENV_FILE:-.env}
+    env_file: ${ENV_FILE:-.env.dev}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

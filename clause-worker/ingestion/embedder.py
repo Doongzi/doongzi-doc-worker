@@ -6,7 +6,7 @@ from psycopg2.extras import execute_values
 from sentence_transformers import SentenceTransformer
 
 from worker.config import get_settings
-from worker.db import get_connection
+from worker.db import get_connection, release_connection
 
 BATCH_SIZE = 32
 
@@ -25,7 +25,7 @@ def fetch_unembedded_chunks() -> list[dict]:
             """)
             return list(cur.fetchall())
     finally:
-        conn.close()
+        release_connection(conn)
 
 
 def save_embeddings(pairs: list[tuple[int, list[float]]]) -> None:
@@ -40,7 +40,7 @@ def save_embeddings(pairs: list[tuple[int, list[float]]]) -> None:
                     [(chunk_id, str(vector)) for chunk_id, vector in pairs],
                 )
     finally:
-        conn.close()
+        release_connection(conn)
 
 
 def run() -> None:

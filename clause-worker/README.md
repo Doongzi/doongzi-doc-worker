@@ -81,28 +81,50 @@ curl -s http://localhost:8000/api/v1/nests/<nest_id>/analysis/clauses/<task_id> 
 
 ## EC2 연동 실행 (백엔드가 EC2에 있는 경우)
 
-Tailscale로 EC2의 Redis/RDS에 직접 연결합니다. GPU가 있는 로컬 머신에서 worker를 실행합니다.
+Tailscale로 EC2의 Redis에 연결하고, RDS는 SSH 터널을 통해 접근합니다. GPU가 있는 로컬 머신에서 worker를 실행합니다.
 
 ### 사전 조건
 
 - Tailscale 연결 상태 확인: `ping 100.94.251.117`
-- `.env.dev` 설정 
+- `.env.dev` 설정 확인
 
 ### 1. 데이터 적재 (최초 1회 또는 법령 갱신 시)
 
-`data/` 폴더에 `.doc` 파일을 넣고 실행:
+RDS는 퍼블릭 접근이 막혀 있으므로 SSH 터널을 먼저 열어야 합니다.
 
 ```bash
-ENV_MODE=dev uv run python -m ingestion.run_ingestion
+# 터널 열기 (인제스천용 — 127.0.0.1 바인딩)
+ssh -N -L 5432:doongzi-dev-database.cf0omq80qbdk.ap-northeast-2.rds.amazonaws.com:5432 \
+  -i ~/.ssh/doongzi-key.pem ubuntu@3.38.144.77 &
+
+# RAG 스키마 적용 (최초 1회)
+psql "postgresql://doongzi:doongzi@localhost:5432/doongzi?sslmode=require" \
+  -f db/schema.sql
+
+# 인제스천 실행
+DATABASE_URL="postgresql://doongzi:doongzi@localhost:5432/doongzi?sslmode=require" \
+  ENV_MODE=dev \
+  uv run python -m ingestion.run_ingestion
+
+# 터널 종료
+pkill -f "5432:doongzi-dev-database"
 ```
+
+> **참고:** `vector` 익스텐션은 RDS superuser만 생성 가능합니다. 최초 1회 마스터 유저로 실행 필요:
+> `psql "postgresql://<마스터유저>:<비밀번호>@localhost:5432/doongzi?sslmode=require" -c "CREATE EXTENSION IF NOT EXISTS vector;"`
 
 ### 2. worker 실행
 
-```bash
-ENV_FILE=.env.dev docker compose up -d
-```
+worker가 RDS에 접근할 때는 Docker 컨테이너 내부에서 호스트를 통해 터널을 사용합니다. 터널을 `0.0.0.0`으로 바인딩해야 컨테이너에서 접근 가능합니다.
 
-`db-init` 컨테이너가 먼저 EC2 RDS에 `rag` 스키마를 생성한 뒤 worker가 시작됩니다.
+```bash
+# 터널 열기 (워커용 — 0.0.0.0 바인딩)
+ssh -N -L 0.0.0.0:5432:doongzi-dev-database.cf0omq80qbdk.ap-northeast-2.rds.amazonaws.com:5432 \
+  -i ~/.ssh/doongzi-key.pem ubuntu@3.38.144.77 &
+
+# db-init은 컨테이너 내부에서 RDS 직접 접근 불가 → --no-deps로 워커만 기동
+ENV_FILE=.env.dev docker compose up -d clause-worker --no-deps
+```
 
 ### 3. 로그 확인
 
@@ -114,11 +136,10 @@ docker compose logs -f clause-worker
 
 ### 4. RDS 결과 확인
 
-EC2에 접속해 DB를 직접 조회합니다:
+터널이 열려있는 상태에서 psql로 직접 조회합니다:
 
 ```bash
-ssh -i <key.pem> <user>@<ec2-ip>
-docker exec -it <db-container> psql -U doongzi -d doongzi
+psql "postgresql://doongzi:doongzi@localhost:5432/doongzi?sslmode=require"
 ```
 
 ```sql

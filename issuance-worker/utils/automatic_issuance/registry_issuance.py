@@ -477,6 +477,24 @@ class SimpleIrosBot:
         self.logger.info(f"주소 전처리 - 결과: {cleaned}")
         return cleaned.strip()
 
+    def strip_ho_suffix(self, address: str) -> tuple[str, bool]:
+        """
+        주소 끝의 호수 토큰을 제거합니다.
+
+        Input:
+            address (str): 주소 문자열
+
+        Output:
+            tuple[str, bool]: (호수 제거된 주소, 제거 여부)
+
+        Description:
+            - "...42-14 202호" → ("...42-14", True)
+            - "제1130호"처럼 '제' 접두사도 함께 제거합니다.
+            - 다가구 주택 등 등기 단위가 건물 전체인 케이스의 fallback 검색용입니다.
+        """
+        stripped = re.sub(r"\s*(?:제\s*)?\d+\s*호\s*$", "", address)
+        return stripped.strip(), stripped != address
+
     def run_step(
         self,
         step_num: int,
@@ -612,31 +630,61 @@ class SimpleIrosBot:
         ):
             return False
 
-        # 3단계: 주소 입력 및 검색
-        def step3():
-            # 주소 전처리 (괄호 안 내용 제거)
-            cleaned_address = self.preprocess_address(address)
+        # 3단계: 주소 입력 및 검색 (0건 + 호수 토큰 있으면 1회 재시도 - 다가구 대응)
+        cleaned_address = self.preprocess_address(address)
+        self.logger.info("=== Step 3 시작: search_result ===")
+
+        def do_search(query: str) -> bool:
             addr_input = self.wait.until(
                 EC.presence_of_element_located((By.XPATH, self.XPATH_ADDRESS_INPUT))
             )
             addr_input.click()
-            addr_input.send_keys(cleaned_address + Keys.RETURN)
-            # WebSquare 그리드 렌더링 대기 (실험: readyState + 그리드 행 체크)
+            addr_input.clear()
+            addr_input.send_keys(query + Keys.RETURN)
             if not self.wait_for_grid_ready(self.SRCH_GRID, timeout=30):
                 self.logger.warning("그리드 렌더링 대기 실패 - 폴백으로 sleep(2) 추가")
                 time.sleep(2)
+            return bool(self.driver.find_elements(By.ID, self.SRCH_CB_ID))
 
-        def verify3():
-            cb = self.driver.find_elements(By.ID, self.SRCH_CB_ID)
-            if cb:
-                self.logger.info("검색 결과: 체크박스 확인됨")
-                return True
+        hit = False
+        try:
+            hit = do_search(cleaned_address)
+            if not hit:
+                stripped, had_ho = self.strip_ho_suffix(cleaned_address)
+                if had_ho:
+                    self.logger.warning(
+                        f"Step 3 1차 검색 0건 - 호수 제거 후 재시도: "
+                        f"'{cleaned_address}' → '{stripped}'"
+                    )
+                    hit = do_search(stripped)
+                    if hit and self.driver.find_elements(
+                        By.ID, f"G_{self.SRCH_GRID}___checkbox_chk_sel_1"
+                    ):
+                        # 재검색 결과 다건이면 어느 호인지 특정 불가 → 자동 선택 금지
+                        self.logger.error(
+                            "Step 3 재검색 결과 다건 - 자동 선택 위험으로 실패 처리"
+                        )
+                        self.save_screenshot("FAIL_step3_search_result_multi")
+                        return False
+                    if hit:
+                        self.logger.info(
+                            "Step 3 호수 제거 후 단일 결과 확보 (다가구 추정)"
+                        )
+        except Exception as e:
+            self.logger.error(
+                f"Step 3 예외 발생[{type(e).__name__}]: search_result - {str(e)}"
+            )
+            self.save_screenshot("FAIL_step3_search_result")
             return False
 
-        if not self.run_step(
-            3, "search_result", step3, verify3, "검색 결과 테이블 존재 확인"
-        ):
+        if not hit:
+            self.logger.error("Step 3 검증 실패: 검색 결과 테이블 존재 확인")
+            self.save_screenshot("FAIL_step3_search_result")
             return False
+
+        self.logger.info("Step 3 검증 성공: 검색 결과 테이블 존재 확인")
+        self.logger.info("Step 3 완료: search_result")
+        self.save_screenshot("step3_search_result")
 
         # 4단계: 첫 번째 부동산 선택 (검색 결과 그리드 ID 기반)
         def step4():

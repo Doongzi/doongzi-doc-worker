@@ -85,8 +85,8 @@ Tailscale로 EC2의 Redis에 연결하고, RDS는 SSH 터널을 통해 접근합
 
 ### 사전 조건
 
-- Tailscale 연결 상태 확인: `ping 100.94.251.117`
-- `.env.dev` 설정 확인
+- Tailscale 연결 상태 확인: `ping <EC2_TAILSCALE_IP>`
+- `.env.dev` 설정 확인 (실제 값은 팀 노션 참고)
 
 ### 1. 데이터 적재 (최초 1회 또는 법령 갱신 시)
 
@@ -94,20 +94,20 @@ RDS는 퍼블릭 접근이 막혀 있으므로 SSH 터널을 먼저 열어야 �
 
 ```bash
 # 터널 열기 (인제스천용 — 127.0.0.1 바인딩)
-ssh -N -L 5432:doongzi-dev-database.cf0omq80qbdk.ap-northeast-2.rds.amazonaws.com:5432 \
-  -i ~/.ssh/doongzi-key.pem ubuntu@3.38.144.77 &
+ssh -N -L 5432:<RDS_ENDPOINT>:5432 \
+  -i ~/.ssh/<KEY_FILE>.pem ubuntu@<BASTION_IP> &
 
 # RAG 스키마 적용 (최초 1회)
-psql "postgresql://doongzi:doongzi@localhost:5432/doongzi?sslmode=require" \
+psql "postgresql://<DB_USER>:<DB_PASSWORD>@localhost:5432/doongzi?sslmode=require" \
   -f db/schema.sql
 
 # 인제스천 실행
-DATABASE_URL="postgresql://doongzi:doongzi@localhost:5432/doongzi?sslmode=require" \
+DATABASE_URL="postgresql://<DB_USER>:<DB_PASSWORD>@localhost:5432/doongzi?sslmode=require" \
   ENV_MODE=dev \
   uv run python -m ingestion.run_ingestion
 
 # 터널 종료
-pkill -f "5432:doongzi-dev-database"
+pkill -f "5432:<RDS_ENDPOINT>"
 ```
 
 > **참고:** `vector` 익스텐션은 RDS superuser만 생성 가능합니다. 최초 1회 마스터 유저로 실행 필요:
@@ -115,16 +115,17 @@ pkill -f "5432:doongzi-dev-database"
 
 ### 2. worker 실행
 
-worker가 RDS에 접근할 때는 Docker 컨테이너 내부에서 호스트를 통해 터널을 사용합니다. 터널을 `0.0.0.0`으로 바인딩해야 컨테이너에서 접근 가능합니다.
+컨테이너에서 호스트 터널에 접근할 수 있도록 `0.0.0.0`으로 바인딩합니다.
 
 ```bash
-# 터널 열기 (워커용 — 0.0.0.0 바인딩)
-ssh -N -L 0.0.0.0:5432:doongzi-dev-database.cf0omq80qbdk.ap-northeast-2.rds.amazonaws.com:5432 \
-  -i ~/.ssh/doongzi-key.pem ubuntu@3.38.144.77 &
+# 터널 열기 (0.0.0.0 바인딩 — 컨테이너에서 host.docker.internal로 접근)
+ssh -N -L 0.0.0.0:5432:<RDS_ENDPOINT>:5432 \
+  -i ~/.ssh/<KEY_FILE>.pem ubuntu@<BASTION_IP> &
 
-# db-init은 컨테이너 내부에서 RDS 직접 접근 불가 → --no-deps로 워커만 기동
-ENV_FILE=.env.dev docker compose up -d clause-worker --no-deps
+docker compose up -d
 ```
+
+`db-init`이 먼저 스키마를 적용한 뒤 worker가 시작됩니다.
 
 ### 3. 로그 확인
 
@@ -139,7 +140,7 @@ docker compose logs -f clause-worker
 터널이 열려있는 상태에서 psql로 직접 조회합니다:
 
 ```bash
-psql "postgresql://doongzi:doongzi@localhost:5432/doongzi?sslmode=require"
+psql "postgresql://<DB_USER>:<DB_PASSWORD>@localhost:5432/doongzi?sslmode=require"
 ```
 
 ```sql

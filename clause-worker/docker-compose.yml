@@ -1,19 +1,21 @@
 services:
   db-init:
     image: postgres:16-alpine
-    env_file: ${ENV_FILE:-.env.local}
+    env_file: ${ENV_FILE:-.env.dev}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./db/schema.sql:/schema.sql:ro
     networks:
       - deploy_appnet
-    command: sh -c "psql $$DATABASE_URL -f /schema.sql"
+    command: sh -c "psql \"$$DATABASE_URL\" -f /schema.sql"
     restart: "no"
 
   clause-worker:
     build: .
     image: clause-worker:latest
     restart: unless-stopped
-    env_file: ${ENV_FILE:-.env.local}
+    env_file: ${ENV_FILE:-.env.dev}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

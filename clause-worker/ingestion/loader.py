@@ -4,7 +4,7 @@ search_path=rag 이므로 테이블명에 prefix 없음.
 """
 from psycopg2.extras import execute_values
 
-from worker.db import get_connection
+from worker.db import get_connection, release_connection
 from ingestion.parser import ParsedDocument
 
 
@@ -58,4 +58,4 @@ def load_document(doc: ParsedDocument) -> tuple[int, list[int]]:
         return document_id, chunk_ids
 
     finally:
-        conn.close()
+        release_connection(conn)

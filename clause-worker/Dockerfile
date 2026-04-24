@@ -10,16 +10,16 @@
 FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04
 
 # ── 시스템 패키지 ─────────────────────────────────────────────────────────────
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 \
-        python3.12-dev \
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3.11 \
+        python3.11-dev \
         python3-pip \
-        python3.12-venv \
         libgomp1 \
         libreoffice \
-    && ln -sf /usr/bin/python3.12 /usr/bin/python3 \
-    && ln -sf /usr/bin/python3.12 /usr/bin/python \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    && ln -sf /usr/bin/python3.11 /usr/bin/python3 \
+    && ln -sf /usr/bin/python3.11 /usr/bin/python
 
 WORKDIR /app
 

@@ -4,21 +4,32 @@ worker 프로세스 시작 시 한 번만 로드.
 """
 from functools import lru_cache
 
+import torch
 from sentence_transformers import SentenceTransformer, CrossEncoder
 
 from worker.config import get_settings
 
 
+def _dtype() -> torch.dtype:
+    return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float32
+
+
 @lru_cache(maxsize=1)
 def get_embed_model() -> SentenceTransformer:
     settings = get_settings()
-    return SentenceTransformer(settings.EMBED_MODEL)
+    return SentenceTransformer(
+        settings.EMBED_MODEL,
+        model_kwargs={"torch_dtype": _dtype()},
+    )
 
 
 @lru_cache(maxsize=1)
 def get_reranker_model() -> CrossEncoder:
     settings = get_settings()
-    return CrossEncoder(settings.RERANKER_MODEL)
+    return CrossEncoder(
+        settings.RERANKER_MODEL,
+        automodel_args={"torch_dtype": _dtype()},
+    )
 
 
 def embed_queries(texts: list[str]) -> list[list[float]]:

@@ -26,6 +26,8 @@ services:
     volumes:
       # 모델 가중치 캐시 마운트 (최초 실행 후 재다운로드 방지)
       - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+      # ingestion용 법령 .doc 파일
+      - ./data:/app/data
     deploy:
       resources:
         reservations:

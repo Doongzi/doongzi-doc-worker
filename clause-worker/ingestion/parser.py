@@ -99,7 +99,8 @@ def extract_text(file_path: Path, tmp_dir: Path = Path("/tmp/docparse")) -> str:
 
 def split_law(text: str) -> list[ParsedChunk]:
     """법률/시행령 전문을 조문(제N조) 단위로 분할. 512토큰 초과 시 항 단위로 재분할."""
-    pattern = r'(제\d+조(?:의\d+)?)\s*(\([^)]*\))?'
+    # (?m)^ anchor: 줄 시작에 위치한 조문 헤더만 split 기준으로 인식 (본문 내 인용 제외)
+    pattern = r'(?m)^[ \t]*(제\d+조(?:의\d+)?)\s*(\([^)]*\))?'
     parts = re.split(pattern, text)
 
     chunks: list[ParsedChunk] = []

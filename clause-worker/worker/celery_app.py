@@ -1,7 +1,7 @@
 import ssl
 
 from celery import Celery
-from celery.signals import worker_ready, worker_shutdown
+from celery.signals import worker_process_init, worker_ready, worker_shutdown
 
 from worker.config import get_settings
 from worker.heartbeat import start_heartbeat, stop_heartbeat
@@ -32,6 +32,13 @@ if settings.REDIS_TLS:
     _ssl = {"ssl_cert_reqs": ssl.CERT_NONE}
     celery_app.conf.broker_use_ssl = _ssl
     celery_app.conf.redis_backend_use_ssl = _ssl
+
+
+@worker_process_init.connect
+def on_worker_process_init(**kwargs):
+    from worker.embedder import get_embed_model, get_reranker_model
+    get_embed_model()
+    get_reranker_model()
 
 
 @worker_ready.connect

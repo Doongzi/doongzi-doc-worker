@@ -25,7 +25,8 @@ services:
       - deploy_appnet  # backend와 같은 네트워크 (Redis, DB 공유)
     volumes:
       # 모델 가중치 캐시 마운트 (최초 실행 후 재다운로드 방지)
-      - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+      # USERPROFILE 우선: Windows에서 셸(git bash/PowerShell/cmd) 무관하게 native path 잡힘. Linux/macOS는 HOME으로 fallback.
+      - ${USERPROFILE:-${HOME}}/.cache/huggingface:/root/.cache/huggingface
       # ingestion용 법령 .doc 파일
       - ./data:/app/data
     deploy:

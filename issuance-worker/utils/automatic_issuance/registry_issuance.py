@@ -557,7 +557,13 @@ class SimpleIrosBot:
                 )
             except Exception:
                 pass
-            self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
+            try:
+                self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
+            except Exception as ss_exc:
+                self.logger.warning(
+                    f"FAIL screenshot 저장 실패: step{step_num} - "
+                    f"{type(ss_exc).__name__}: {ss_exc}"
+                )
             if raise_step_error:
                 raise step_error_cls(
                     f"Unexpected alert blocked step {step_num}: {step_name}"
@@ -567,7 +573,13 @@ class SimpleIrosBot:
             self.logger.error(
                 f"Step {step_num} 예외 발생[{type(e).__name__}]: {step_name} - {str(e)}"
             )
-            self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
+            try:
+                self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
+            except Exception as ss_exc:
+                self.logger.warning(
+                    f"FAIL screenshot 저장 실패: step{step_num} - "
+                    f"{type(ss_exc).__name__}: {ss_exc}"
+                )
             if raise_step_error:
                 raise step_error_cls(str(e)) from e
             return False

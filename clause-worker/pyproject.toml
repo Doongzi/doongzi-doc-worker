@@ -12,16 +12,16 @@ requires-python = ">=3.11"
 dependencies = [
     "celery==5.6.2",
     "redis==5.2.0",
-    "psycopg2-binary>=2.9",
-    "pgvector>=0.3",
-    "sentence-transformers>=3.0",
+    "psycopg2-binary==2.9.12",
+    "pgvector==0.4.2",
+    "sentence-transformers==5.4.1",
     "torch>=2.0",
-    "python-dotenv>=1.0",
-    "tiktoken>=0.7",
+    "python-dotenv==1.2.2",
+    "tiktoken==0.12.0",
 ]
 
 [tool.uv]
 dev-dependencies = [
-    "PyJWT>=2.0",
-    "pytest>=8.0",
+    "PyJWT==2.12.1",
+    "pytest==9.0.3",
 ]

@@ -6,12 +6,11 @@
         up-all down-all
 
 # ※ clause / ocr 워커는 각 서브디렉터리 Makefile로 dispatch하고,
-#   issuance 워커는 정부24 브라우저 자동화 때문에 Windows 네이티브로 foreground 실행한다.
+#   issuance 워커는 인터넷등기소·세움터 브라우저 자동화 때문에 Windows 네이티브로 foreground 실행한다.
 #
 # ※ 실행 환경은 local / dev / prod 세 가지이며 섞어 돌릴 수 없다.
-#   clause / ocr은 up 시 다른 env가 떠있으면 guard 스크립트가:
-#     - 해당 env에 celery active task 있음 → 명령어 전체 거부
-#     - idle → 자동 down 후 새 env 기동
+#   clause / ocr은 up 시 같은 워커가 다른 env로 떠있으면 guard 스크립트가 명령 자체를 거부한다.
+#   다른 env로 전환하려면 그 env를 먼저 수동 down 후 up. (진행 중 task 회수는 sweeper + heartbeat가 처리)
 #   issuance는 foreground 실행이라 guard 미적용. 수동 종료 후 재실행
 
 # 실행 환경 (local|dev|prod)

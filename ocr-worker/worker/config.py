@@ -9,7 +9,7 @@ class Settings:
     REDIS_PUBSUB_URL: str = os.environ.get("REDIS_PUBSUB_URL", "redis://localhost:6379/3")
 
     # S3
-    S3_BUCKET: str       = os.environ.get("S3_BUCKET", "")
+    S3_BUCKET_NAME: str  = os.environ.get("S3_BUCKET_NAME", "")
     S3_ENDPOINT_URL: str = os.environ.get("S3_ENDPOINT_URL", "")  # 비우면 AWS 기본값
     AWS_REGION: str      = os.environ.get("AWS_REGION", "ap-northeast-2")
 

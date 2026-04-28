@@ -449,15 +449,15 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "asyncpg", specifier = ">=0.29" },
-    { name = "boto3", specifier = ">=1.34" },
+    { name = "asyncpg", specifier = "==0.31.0" },
+    { name = "boto3", specifier = "==1.42.73" },
     { name = "celery", specifier = "==5.6.2" },
-    { name = "pdfplumber", specifier = ">=0.11.9" },
-    { name = "python-dotenv", specifier = ">=1.0" },
+    { name = "pdfplumber", specifier = "==0.11.9" },
+    { name = "python-dotenv", specifier = "==1.2.2" },
     { name = "redis", specifier = "==5.2.0" },
-    { name = "selenium", specifier = ">=4.20" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
-    { name = "webdriver-manager", specifier = ">=4.0" },
+    { name = "selenium", specifier = "==4.41.0" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = "==2.0.48" },
+    { name = "webdriver-manager", specifier = "==4.0.2" },
 ]
 
 [package.metadata.requires-dev]

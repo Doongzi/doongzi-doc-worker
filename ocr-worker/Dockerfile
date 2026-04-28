@@ -25,7 +25,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # ── Python 패키지 ─────────────────────────────────────────────────────────────
-COPY requirements.txt /tmp/requirements.txt
 
 # 1) PyTorch CUDA 12.6
 RUN pip install --no-cache-dir --upgrade pip \
@@ -38,6 +37,7 @@ RUN pip install --no-cache-dir \
         -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
 
 # 3) 나머지 의존성
+COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt \
     && rm /tmp/requirements.txt
 

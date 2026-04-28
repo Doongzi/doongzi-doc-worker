@@ -18,5 +18,5 @@ def get_s3_client():
 def download_pdf(s3_key: str, dest_path: str) -> None:
     """S3에서 PDF를 dest_path로 다운로드합니다."""
     client = get_s3_client()
-    client.download_file(settings.S3_BUCKET, s3_key, dest_path)
-    logger.info("S3 downloaded: s3://%s/%s → %s", settings.S3_BUCKET, s3_key, dest_path)
+    client.download_file(settings.S3_BUCKET_NAME, s3_key, dest_path)
+    logger.info("S3 downloaded: s3://%s/%s → %s", settings.S3_BUCKET_NAME, s3_key, dest_path)

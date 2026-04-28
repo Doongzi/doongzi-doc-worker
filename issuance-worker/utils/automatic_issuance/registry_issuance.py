@@ -131,10 +131,24 @@ class SimpleIrosBot:
         self._init_driver()
 
     def _init_driver(self) -> None:
-        """새 WebDriver 세션을 생성합니다."""
+        """새 WebDriver 세션을 생성합니다.
+
+        IROS는 결제 직전 단계에서 보안 프로그램·세션 쿠키 게이트를 발동시키므로
+        BuildingLedgerBot과 동일한 영속 프로필을 공유해 한 번 셋업한 쿠키를 재사용한다.
+        """
         options = Options()
         if self.headless:
             options.add_argument("--headless=new")
+
+        profile_dir = os.getenv(
+            "CHROME_PROFILE_DIR",
+            os.path.abspath(
+                os.path.join(os.path.dirname(__file__), "..", "..", ".chrome-profile")
+            ),
+        )
+        os.makedirs(profile_dir, mode=0o700, exist_ok=True)
+        options.add_argument(f"--user-data-dir={profile_dir}")
+
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")

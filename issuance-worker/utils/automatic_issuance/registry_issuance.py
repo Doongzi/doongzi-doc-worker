@@ -143,7 +143,7 @@ class SimpleIrosBot:
         profile_dir = os.getenv(
             "CHROME_PROFILE_DIR",
             os.path.abspath(
-                os.path.join(os.path.dirname(__file__), "..", "..", ".chrome-profile")
+                os.path.join(os.path.dirname(__file__), "..", "..", "chrome-profile")
             ),
         )
         os.makedirs(profile_dir, mode=0o700, exist_ok=True)

@@ -819,18 +819,19 @@ class BuildingLedgerBot:
             )
             self.save_screenshot("mid_step11_issue_list")
 
-            # '발급' 링크 클릭 (button이 아닌 <a class="tbsBadge st1"> 태그)
-            # 신청 직후 '처리중' 상태일 수 있으므로 최대 60초 대기
+            # 신청 직후 최신 행이 잠시 '처리중'일 수 있다. 테이블 전체의 첫
+            # '발급' 링크를 잡으면 아래쪽 과거 발급건을 클릭하므로, 첫 데이터
+            # 행 안의 발급 링크가 활성화될 때까지 기다린다.
+            first_row_issue_link_xpath = (
+                "(//p[contains(.,'건의 발급이력')]/following::table[1]//tr[td])[1]"
+                "//a[@title='발급' and contains(@class,'tbsBadge')]"
+            )
             issue_result_btn = WebDriverWait(self.driver, 60).until(
-                EC.element_to_be_clickable(
-                    (
-                        By.XPATH,
-                        "(//table//a[@title='발급' and contains(@class,'tbsBadge')])[1]",
-                    )
-                )
+                EC.element_to_be_clickable((By.XPATH, first_row_issue_link_xpath))
             )
             self.logger.info(
-                "신청내역 발급 링크 클릭: '%s'", issue_result_btn.text.strip()
+                "신청내역 최신 행 발급 링크 클릭: '%s'",
+                issue_result_btn.text.strip(),
             )
             self.driver.execute_script("arguments[0].click();", issue_result_btn)
             time.sleep(self.SLEEP_PAGE_TRANSITION)

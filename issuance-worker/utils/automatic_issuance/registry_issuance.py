@@ -32,6 +32,10 @@ class DuplicatePaymentError(Exception):
     """
 
 
+class InsufficientBalanceError(Exception):
+    """IROS 선불전자지급수단 잔액이 부족할 경우 발생합니다."""
+
+
 class MainPageLoadError(Exception):
     """IROS 초기 메인 페이지를 안정적으로 열 수 없는 경우 발생합니다."""
 
@@ -544,7 +548,7 @@ class SimpleIrosBot:
         self.logger.info(f"=== Step {step_num} 시작: {step_name} ===")
         try:
             action_fn()
-        except DuplicatePaymentError:
+        except (DuplicatePaymentError, InsufficientBalanceError):
             self.save_screenshot(f"FAIL_step{step_num}_{step_name}")
             raise
         except UnexpectedAlertPresentException:
@@ -1344,11 +1348,27 @@ class PaymentHandler:
             # 알림/확인 팝업 처리
             try:
                 alert = self.driver.switch_to.alert
-                self.logger.warning(f"{alert.text}")
+                alert_text = alert.text
+                self.logger.warning(f"{alert_text}")
+                if "잔액" in alert_text and "부족" in alert_text:
+                    self.logger.error("IROS 잔액 부족 감지 (Alert)")
+                    alert.accept()
+                    raise InsufficientBalanceError(alert_text)
                 alert.accept()
                 time.sleep(self.bot.SLEEP_PAGE_LOAD)
+            except InsufficientBalanceError:
+                raise
             except Exception:
                 pass
+
+            # WebSquare 잔액 부족 팝업 처리
+            insufficient = self.find_visible(
+                "//*[contains(., '잔액') and contains(., '부족')]"
+            )
+            if insufficient:
+                self.logger.error(f"IROS 잔액 부족 감지 (WebSquare): {insufficient.text}")
+                raise InsufficientBalanceError(insufficient.text)
+
             # WebSquare 확인 팝업 처리 ("수수료 결제를 요청하시겠습니까?")
             confirm = self.find_visible(
                 "//*[contains(., '요청하시겠습니까') or contains(., '결제하시겠습니까') or contains(., '결제를 진행')]"

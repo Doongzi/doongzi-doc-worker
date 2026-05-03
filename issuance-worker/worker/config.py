@@ -38,6 +38,12 @@ class Settings:
     EAIS_ID: str = os.environ.get("EAIS_ID", "")
     EAIS_PASSWORD: str = os.environ.get("EAIS_PASSWORD", "")
 
+    # [MODE]
+    ENV_MODE: str = os.environ.get("ENV_MODE", "local")
+
+    # [알림 - Discord Webhook]
+    DISCORD_ALERT_WEBHOOK_URL: str = os.environ.get("DISCORD_ALERT_WEBHOOK_URL", "")
+
     # 워커 식별자 (워커 heartbeat 키 및 IssuanceTask.worker_id에 사용)
     WORKER_ID: str = os.environ.get("WORKER_ID", "issuance-worker-default")
     # Redis cache DB (DB 2) — 워커 heartbeat 신호 저장용

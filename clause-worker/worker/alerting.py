@@ -1,10 +1,11 @@
 import json
 import logging
-import os
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 from urllib.error import URLError
 from urllib.request import Request, urlopen
+
+from worker.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +44,8 @@ def send_discord_alert(
         - 표준 라이브러리(urllib)만 사용하므로 추가 의존성이 없다.
         - Discord가 Python-urllib User-Agent를 403으로 차단하므로 DiscordBot User-Agent를 명시한다.
     """
-    webhook_url = os.environ.get("DISCORD_ALERT_WEBHOOK_URL")
+    settings = get_settings()
+    webhook_url = settings.DISCORD_ALERT_WEBHOOK_URL
     if not webhook_url:
         logger.warning(
             "[alerting] DISCORD_ALERT_WEBHOOK_URL 미설정, 알림 skip: %s", title
@@ -52,11 +54,19 @@ def send_discord_alert(
 
     now_utc = datetime.now(timezone.utc)
     now_kst = now_utc.astimezone(timezone(timedelta(hours=9)))
-    env_mode = os.environ.get("ENV_MODE", "local")
+    env_mode = settings.ENV_MODE
 
     field_list = [{"name": "환경", "value": env_mode, "inline": True}]
-    field_list += [{"name": k, "value": v, "inline": True} for k, v in (fields or {}).items()]
-    field_list.append({"name": "시각", "value": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"), "inline": True})
+    field_list += [
+        {"name": k, "value": v, "inline": True} for k, v in (fields or {}).items()
+    ]
+    field_list.append(
+        {
+            "name": "시각",
+            "value": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
+            "inline": True,
+        }
+    )
 
     embed: dict = {
         "title": title,

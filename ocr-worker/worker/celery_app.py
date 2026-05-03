@@ -1,4 +1,3 @@
-import os
 import ssl
 
 from celery import Celery
@@ -36,10 +35,9 @@ def on_worker_ready(**kwargs):
 @worker_shutdown.connect
 def on_worker_shutdown(**kwargs):
     stop_heartbeat()
-    if os.environ.get("ENV_MODE") == "prod":
-        send_discord_alert(
-            title="워커 정상 종료 — ocr-worker",
-            description=f"`{settings.WORKER_ID}` 워커가 종료되었습니다.",
-            level="info",
-            fields={"worker_id": settings.WORKER_ID},
-        )
+    send_discord_alert(
+        title="ocr 워커 정상 종료",
+        description=f"`{settings.WORKER_ID}` 워커가 정상적으로 종료되었습니다.",
+        level="info",
+        fields={"worker_id": settings.WORKER_ID},
+    )

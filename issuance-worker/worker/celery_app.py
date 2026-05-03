@@ -1,5 +1,4 @@
 # 이관 출처: doongzi-backend/app/core/celery_app.py
-import os
 import ssl
 
 from celery import Celery
@@ -46,11 +45,10 @@ def on_worker_ready(**kwargs):
 @worker_shutdown.connect
 def on_worker_shutdown(**kwargs):
     stop_heartbeat()
-    if os.environ.get("ENV_MODE") == "prod":
-        worker_id = get_settings().WORKER_ID
-        send_discord_alert(
-            title="워커 정상 종료 — issuance-worker",
-            description=f"`{worker_id}` 워커가 종료되었습니다.",
-            level="info",
-            fields={"worker_id": worker_id},
-        )
+    worker_id = get_settings().WORKER_ID
+    send_discord_alert(
+        title="issuance 워커 정상 종료",
+        description=f"`{worker_id}` 워커가 정상적으로 종료되었습니다.",
+        level="info",
+        fields={"worker_id": worker_id},
+    )

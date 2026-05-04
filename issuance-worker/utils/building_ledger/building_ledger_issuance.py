@@ -29,7 +29,7 @@ import time
 from collections.abc import Callable
 
 from selenium import webdriver
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.action_chains import ActionChains
@@ -122,11 +122,12 @@ class BuildingLedgerBot:
         profile_dir = os.getenv(
             "CHROME_PROFILE_DIR",
             os.path.abspath(
-                os.path.join(os.path.dirname(__file__), "..", "..", ".chrome-profile")
+                os.path.join(os.path.dirname(__file__), "..", "..", "chrome-profile")
             ),
         )
         os.makedirs(profile_dir, mode=0o700, exist_ok=True)
         options.add_argument(f"--user-data-dir={profile_dir}")
+        self.logger.info("Chrome profile dir: %s", profile_dir)
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
@@ -181,6 +182,68 @@ class BuildingLedgerBot:
             )
         except Exception as exc:
             self.logger.warning("[%s] browser_context logging failed: %s", label, exc)
+
+    def clear_pending_ledger_complaints(self) -> None:
+        """발급 페이지 우측 '신청할 민원' 목록에 남은 이전 민원을 모두 삭제한다."""
+        delete_button_selector = ".complaintList button.btnDel"
+        total_selector = ".complaintOrder .total em"
+
+        try:
+            WebDriverWait(self.driver, 10).until(
+                EC.presence_of_element_located((By.CSS_SELECTOR, ".complaintOrder"))
+            )
+        except TimeoutException:
+            raise RuntimeError("신청할 민원 영역을 확인하지 못했습니다.")
+
+        removed_count = 0
+        for _ in range(10):
+            delete_buttons = self.driver.find_elements(
+                By.CSS_SELECTOR, delete_button_selector
+            )
+            if not delete_buttons:
+                break
+
+            before_count = len(delete_buttons)
+            try:
+                delete_btn = delete_buttons[0]
+                item_text = delete_btn.find_element(By.XPATH, "..").text.strip()
+                self.logger.info("남은 신청 민원 삭제: %s", item_text[:100])
+                self.driver.execute_script(
+                    "arguments[0].scrollIntoView({block:'center'});", delete_btn
+                )
+                self.driver.execute_script("arguments[0].click();", delete_btn)
+                removed_count += 1
+            except StaleElementReferenceException:
+                continue
+
+            try:
+                WebDriverWait(self.driver, 5).until(
+                    lambda d: len(
+                        d.find_elements(By.CSS_SELECTOR, delete_button_selector)
+                    )
+                    < before_count
+                )
+            except TimeoutException:
+                self.logger.warning("신청 민원 삭제 반영 대기 타임아웃 - 계속 진행")
+            time.sleep(self.SLEEP_INPUT)
+
+        remaining_buttons = self.driver.find_elements(
+            By.CSS_SELECTOR, delete_button_selector
+        )
+        total_el = self.driver.find_elements(By.CSS_SELECTOR, total_selector)
+        total_text = total_el[0].text.strip() if total_el else "unknown"
+        self.logger.info(
+            "신청할 민원 정리 완료: removed=%d, remaining_buttons=%d, total=%s",
+            removed_count,
+            len(remaining_buttons),
+            total_text,
+        )
+
+        if remaining_buttons:
+            raise RuntimeError("이전 신청 민원을 모두 삭제하지 못했습니다.")
+        total_nums = re.findall(r"\d+", total_text)
+        if total_nums and int(total_nums[0]) > 0:
+            raise RuntimeError("신청할 민원 총 건수가 0이 아닙니다.")
 
     def run_step(
         self,
@@ -451,6 +514,7 @@ class BuildingLedgerBot:
             self.logger.info(
                 "건축물대장발급 폼 렌더링 완료 URL: %s", self.driver.current_url
             )
+            self.clear_pending_ledger_complaints()
 
         if not self.run_step(
             6,
@@ -755,18 +819,19 @@ class BuildingLedgerBot:
             )
             self.save_screenshot("mid_step11_issue_list")
 
-            # '발급' 링크 클릭 (button이 아닌 <a class="tbsBadge st1"> 태그)
-            # 신청 직후 '처리중' 상태일 수 있으므로 최대 60초 대기
+            # 신청 직후 최신 행이 잠시 '처리중'일 수 있다. 테이블 전체의 첫
+            # '발급' 링크를 잡으면 아래쪽 과거 발급건을 클릭하므로, 첫 데이터
+            # 행 안의 발급 링크가 활성화될 때까지 기다린다.
+            first_row_issue_link_xpath = (
+                "(//p[contains(.,'건의 발급이력')]/following::table[1]//tr[td])[1]"
+                "//a[@title='발급' and contains(@class,'tbsBadge')]"
+            )
             issue_result_btn = WebDriverWait(self.driver, 60).until(
-                EC.element_to_be_clickable(
-                    (
-                        By.XPATH,
-                        "(//table//a[@title='발급' and contains(@class,'tbsBadge')])[1]",
-                    )
-                )
+                EC.element_to_be_clickable((By.XPATH, first_row_issue_link_xpath))
             )
             self.logger.info(
-                "신청내역 발급 링크 클릭: '%s'", issue_result_btn.text.strip()
+                "신청내역 최신 행 발급 링크 클릭: '%s'",
+                issue_result_btn.text.strip(),
             )
             self.driver.execute_script("arguments[0].click();", issue_result_btn)
             time.sleep(self.SLEEP_PAGE_TRANSITION)

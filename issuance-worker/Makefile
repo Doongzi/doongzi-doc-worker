@@ -3,7 +3,7 @@
 
 # ※ 이 Makefile은 로컬 개발 전용 (Windows 네이티브 Python + uv).
 #   issuance-worker는 인터넷등기소·세움터 브라우저 자동화 때문에 컨테이너가 아닌
-#   호스트 Chrome 프로파일(.chrome-profile)로 실행된다.
+#   호스트 Chrome 프로파일(chrome-profile)로 실행된다.
 #
 # ※ foreground 실행이라 env-guard 미적용. 다른 env 창은 사용자가 수동 종료해야 한다.
 
@@ -28,4 +28,4 @@ run:
 # 3. 청소 (Chrome 비정상 종료 시 남는 잠금 파일 제거)
 # ---------------------------------------------
 clean:
-	powershell -NoProfile -Command "Remove-Item -Force -ErrorAction SilentlyContinue '.chrome-profile/Singleton*', '.chrome-profile/lockfile'"
+	powershell -NoProfile -Command "Remove-Item -Force -ErrorAction SilentlyContinue 'chrome-profile/Singleton*', 'chrome-profile/lockfile'"

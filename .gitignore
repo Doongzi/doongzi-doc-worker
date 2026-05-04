@@ -5,7 +5,7 @@
 # logs/
 .pipeline_tmp/
 data/
-.chrome-profile/
+chrome-profile/
 
 # 확장자로 무시
 # *.log

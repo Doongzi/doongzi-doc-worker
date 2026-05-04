@@ -9,17 +9,29 @@ Celery task를 직접 발행하고 RAG 검색 결과를 확인한다.
   3. rag 스키마에 데이터 적재 완료
 
 실행:
-  uv run python -m pytest tests/test_worker_direct.py -v -s
+  ENV_MODE=dev uv run python -m pytest tests/test_worker_direct.py -v -s
   또는
-  uv run python tests/test_worker_direct.py
+  ENV_MODE=dev uv run python tests/test_worker_direct.py
 """
 
+import os
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
+
+from dotenv import load_dotenv
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
 
 # clause-worker 루트를 path에 추가
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(ROOT_DIR))
+
+ENV_MODE = os.environ.get("ENV_MODE", "dev")
+load_dotenv(ROOT_DIR / f".env.{ENV_MODE}")
+
+
+os.environ.setdefault("REDIS_TLS", "false")
 
 from worker.celery_app import celery_app
 
@@ -34,8 +46,41 @@ TEST_CLAUSES = [
 DUMMY_TASK_IDS = [f"00000000-0000-0000-0000-{i:012d}" for i in range(len(TEST_CLAUSES))]
 
 
+def _redact_url(url: str) -> str:
+    parsed = urlsplit(url)
+    if "@" not in parsed.netloc:
+        return url
+
+    host = parsed.hostname or ""
+    port = f":{parsed.port}" if parsed.port else ""
+    return parsed._replace(netloc=f"***@{host}{port}").geturl()
+
+
+def _require_redis() -> None:
+    """Redis 연결 문제를 Celery retry traceback 대신 빠르게 설명한다."""
+    from redis import Redis
+    from redis.exceptions import RedisError
+
+    urls = [
+        ("broker", celery_app.conf.broker_url),
+        ("result backend", celery_app.conf.result_backend),
+    ]
+    for label, url in urls:
+        try:
+            Redis.from_url(url, socket_connect_timeout=2, socket_timeout=2).ping()
+        except RedisError:
+            safe_url = _redact_url(str(url))
+            raise RuntimeError(
+                f"Redis {label}에 연결할 수 없습니다: {safe_url}. "
+                f"현재 ENV_MODE={ENV_MODE}입니다. .env.{ENV_MODE}의 Redis 설정과 "
+                "Tailscale/VPN 연결, 보안그룹, REDIS_TLS 값을 확인하세요."
+            ) from None
+
+
 def send_and_wait(clause_task_ids: list[str], clause_texts: list[str]) -> list[list[dict]]:
     """clause.search task 발행 후 결과 반환."""
+    _require_redis()
+
     result = celery_app.send_task(
         "clause.search",
         args=[clause_task_ids, clause_texts],

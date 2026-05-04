@@ -36,6 +36,7 @@ class IssuanceTriggeredByEnum(KoreanEnum):
 
 class IssuanceErrorCodeEnum(KoreanEnum):
     DUPLICATE_PAYMENT = ("DUPLICATE_PAYMENT", "중복결제")
+    INSUFFICIENT_BALANCE = ("INSUFFICIENT_BALANCE", "잔액 부족")
     STALE_PENDING = ("STALE_PENDING", "대기 태스크 시간 초과")
     AUTOMATION_FAILED = ("AUTOMATION_FAILED", "자동 발급 실패")
     UPLOAD_FAILED = ("UPLOAD_FAILED", "파일 업로드 실패")

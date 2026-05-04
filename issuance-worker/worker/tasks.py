@@ -22,8 +22,10 @@ from worker.db import get_session_factory
 from worker.notification import create_and_publish_notification, create_and_publish_notification_sync
 from worker.registry_address import build_registry_search_address
 from worker.s3 import build_s3_key, upload_file
+from worker.alerting import send_discord_alert
 from utils.automatic_issuance.registry_issuance import (
     DuplicatePaymentError,
+    InsufficientBalanceError,
     MainPageLoadError,
     SimpleIrosBot,
 )
@@ -361,6 +363,8 @@ def _resolve_error_code(exc: Exception) -> IssuanceErrorCodeEnum:
         return exc.error_code
     if isinstance(exc, DuplicatePaymentError):
         return IssuanceErrorCodeEnum.DUPLICATE_PAYMENT
+    if isinstance(exc, InsufficientBalanceError):
+        return IssuanceErrorCodeEnum.INSUFFICIENT_BALANCE
     return IssuanceErrorCodeEnum.UNKNOWN
 
 
@@ -515,6 +519,26 @@ async def _issue_registry_task_async(issuance_task_id: uuid.UUID) -> None:
                 )
                 await _mark_failure(
                     issuance_task_id, IssuanceErrorCodeEnum.DUPLICATE_PAYMENT
+                )
+                await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
+                return
+            except InsufficientBalanceError as exc:
+                logger.error(
+                    "IROS insufficient balance: issuance_task_id=%s, error=%s",
+                    issuance_task_id,
+                    exc,
+                )
+                await _mark_failure(
+                    issuance_task_id, IssuanceErrorCodeEnum.INSUFFICIENT_BALANCE
+                )
+                send_discord_alert(
+                    title="IROS 선불 잔액 부족",
+                    description=f"IROS(등기부등본) 자동 발급 중 `잔액 부족`이 감지되었습니다. 즉시 충전이 필요합니다.\n\n**에러 내용:** {exc}",
+                    level="critical",
+                    fields={
+                        "issuance_task_id": str(issuance_task_id),
+                        "worker_id": get_settings().WORKER_ID,
+                    },
                 )
                 await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return

@@ -33,5 +33,4 @@ __pycache__/
 # 특정 경로 무시
 # config/settings.local.yaml
 
-# 코덱스
-.codex
+

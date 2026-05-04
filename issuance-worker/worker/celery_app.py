@@ -4,6 +4,7 @@ import ssl
 from celery import Celery
 from celery.signals import worker_ready, worker_shutdown
 
+from worker.alerting import send_discord_alert
 from worker.config import get_settings
 from worker.heartbeat import start_heartbeat, stop_heartbeat
 
@@ -44,3 +45,10 @@ def on_worker_ready(**kwargs):
 @worker_shutdown.connect
 def on_worker_shutdown(**kwargs):
     stop_heartbeat()
+    worker_id = get_settings().WORKER_ID
+    send_discord_alert(
+        title="issuance 워커 정상 종료",
+        description=f"`{worker_id}` 워커가 정상적으로 종료되었습니다.",
+        level="info",
+        fields={"worker_id": worker_id},
+    )

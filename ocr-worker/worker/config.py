@@ -20,6 +20,12 @@ class Settings:
     LAYOUT_DEVICE: str = os.environ.get("LAYOUT_DEVICE", "gpu:0")
     TORCH_DEVICE: str  = os.environ.get("TORCH_DEVICE", "cuda")
 
+    # [MODE]
+    ENV_MODE: str = os.environ.get("ENV_MODE", "local")
+
+    # [알림 - Discord Webhook]
+    DISCORD_ALERT_WEBHOOK_URL: str = os.environ.get("DISCORD_ALERT_WEBHOOK_URL", "")
+
     # 워커 식별자 (워커 heartbeat 키에 사용)
     WORKER_ID: str = os.environ.get("WORKER_ID", "ocr-worker-default")
     # Redis cache DB (DB 2) — 워커 heartbeat 신호 저장용

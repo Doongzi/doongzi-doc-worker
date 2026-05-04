@@ -28,6 +28,12 @@ class Settings:
     RETRIEVAL_TOP_K: int = int(os.environ.get("RETRIEVAL_TOP_K", "20"))
     RERANK_TOP_N: int = int(os.environ.get("RERANK_TOP_N", "5"))
 
+    # [MODE]
+    ENV_MODE: str = os.environ.get("ENV_MODE", "local")
+
+    # [알림 - Discord Webhook]
+    DISCORD_ALERT_WEBHOOK_URL: str = os.environ.get("DISCORD_ALERT_WEBHOOK_URL", "")
+
     # 워커 식별자 (워커 heartbeat 키에 사용)
     WORKER_ID: str = os.environ.get("WORKER_ID", "clause-worker-default")
     # Redis cache DB (DB 2) — 워커 heartbeat 신호 저장용

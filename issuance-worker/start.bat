@@ -9,5 +9,5 @@ if "%~1"=="" (
 )
 
 echo [issuance-worker] ENV_MODE=%ENV_MODE%
-uv run celery -A worker.celery_app worker -Q issuance --pool=solo --loglevel=info
+uv run python -m celery -A worker.celery_app worker -Q issuance --pool=solo --loglevel=info
 pause

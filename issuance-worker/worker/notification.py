@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from worker.config import get_settings
 from worker.db import get_session_factory
-from worker.models.enums import DocumentTypeEnum, IssuanceTriggeredByEnum, NotificationReferenceTypeEnum, TaskStatusEnum
+from worker.models.enums import DocumentTypeEnum, NotificationReferenceTypeEnum, TaskStatusEnum
 from worker.models.issuance import IssuanceTask
 from worker.models.nest import Nest
 from worker.models.notification import Notification
@@ -76,10 +76,10 @@ async def _create_and_publish_async(
                 )
                 return
 
-            # 자동 발급은 알림 skip (사용자가 요청한 적 없으므로)
-            if issuance_task.triggered_by == IssuanceTriggeredByEnum.AUTO:
+            # Skip hidden automatic issuance tasks until the user explicitly requests them.
+            if issuance_task.visible_to_user_at is None:
                 logger.info(
-                    "Notification skipped: auto-triggered task. issuance_task_id=%s, status=%s",
+                    "Notification skipped: task not visible to user. issuance_task_id=%s, status=%s",
                     issuance_task_id,
                     status,
                 )

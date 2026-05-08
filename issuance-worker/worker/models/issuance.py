@@ -1,8 +1,9 @@
 # 이관 출처: doongzi-backend/app/models/issuance.py
 # relationship 제거: nest, file (FK 컬럼은 유지)
 import uuid
+from datetime import datetime
 
-from sqlalchemy import Enum, ForeignKey, String, text
+from sqlalchemy import DateTime, Enum, ForeignKey, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -52,4 +53,8 @@ class IssuanceTask(Base, TimestampMixin):
         Enum(IssuanceTriggeredByEnum, native_enum=False, length=20),
         default=IssuanceTriggeredByEnum.AUTO,
         server_default="AUTO",
+    )
+    visible_to_user_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )

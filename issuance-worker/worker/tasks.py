@@ -676,7 +676,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
     if processing_context is None:
         return
 
-    address_road, _address_detail, nest_uuid = processing_context
+    address_road, address_detail, nest_uuid = processing_context
     # 건축물대장은 건물 단위 → 도로명 주소만 사용
     address = address_road
 
@@ -696,7 +696,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
 
         try:
             try:
-                pdf_path = bot.run(address)
+                pdf_path = bot.run(address, address_detail=address_detail)
             except Exception:
                 logger.exception(
                     "Ledger issuance automation failed: issuance_task_id=%s",

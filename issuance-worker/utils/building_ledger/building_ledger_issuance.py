@@ -29,7 +29,11 @@ import time
 from collections.abc import Callable
 
 from selenium import webdriver
-from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+    TimeoutException,
+)
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.action_chains import ActionChains
@@ -57,6 +61,22 @@ class BuildingLedgerBot:
     SLEEP_CLICK = 1  # 클릭 후 대기
     SLEEP_PAGE_LOAD = 3  # 페이지 초기 로딩 대기
     SLEEP_PAGE_TRANSITION = 4  # 페이지 전환 후 대기
+
+    LEDGER_TAB_EXCLUSIVE = "전유부"
+    LEDGER_TAB_FALLBACK_AFTER_EXCLUSIVE = (
+        "표제부",
+        "다가구",
+        "일반건축물",
+        "총괄표제부",
+        "임대형기숙사",
+    )
+    LEDGER_TAB_FALLBACK_WITHOUT_EXCLUSIVE = (
+        "다가구",
+        "일반건축물",
+        "표제부",
+        "총괄표제부",
+        "임대형기숙사",
+    )
 
     def __init__(self, headless: bool = True, pdf_dir: str | None = None) -> None:
         """봇을 초기화한다.
@@ -165,6 +185,285 @@ class BuildingLedgerBot:
         with open(f"{base}.html", "w", encoding="utf-8") as f:
             f.write(self.driver.page_source)
         self.logger.info("스크린샷 저장: %s", step_name)
+
+    @staticmethod
+    def _parse_tab_count(tab_text: str) -> int:
+        nums = re.findall(r"\d+", tab_text)
+        return int(nums[-1]) if nums else 0
+
+    @staticmethod
+    def _build_address_search_keyword(address: str) -> str:
+        base_address = address.split(",", 1)[0].strip()
+        parts = base_address.split()
+        sido_suffixes = ("특별시", "광역시", "특별자치시", "특별자치도", "도")
+        if len(parts) >= 3 and parts[0].endswith(sido_suffixes):
+            return " ".join(parts[1:])
+        return base_address
+
+    @staticmethod
+    def _normalize_ho(value: str | None) -> str | None:
+        if not value:
+            return None
+        normalized = re.sub(r"\s+", "", value).upper()
+        normalized = re.sub(r"^(제)", "", normalized)
+        normalized = re.sub(r"(호)$", "", normalized)
+
+        if normalized.isdigit():
+            return str(int(normalized))
+
+        prefixed_number = re.fullmatch(r"([A-Z가-힣]+)(0*\d+)", normalized)
+        if prefixed_number:
+            return f"{prefixed_number.group(1)}{int(prefixed_number.group(2))}"
+
+        return normalized
+
+    @classmethod
+    def _extract_target_ho(cls, address_detail: str | None) -> str | None:
+        if not address_detail:
+            return None
+
+        detail = address_detail.strip().upper()
+        ho_candidates = re.findall(
+            r"(?:제\s*)?([A-Z가-힣]?\s*\d{1,5}[A-Z가-힣]?)\s*호",
+            detail,
+        )
+        if ho_candidates:
+            return cls._normalize_ho(ho_candidates[-1])
+
+        detail_without_floor = re.sub(
+            r"(?:지하|B)?\s*(?:제\s*)?\d+\s*층",
+            " ",
+            detail,
+        )
+        number_candidates = re.findall(r"[A-Z가-힣]?\s*\d{1,5}[A-Z가-힣]?", detail_without_floor)
+        if number_candidates:
+            return cls._normalize_ho(number_candidates[-1])
+        return None
+
+    def _get_active_ledger_tab_body(self) -> WebElement:
+        return self.wait.until(
+            EC.presence_of_element_located(
+                (
+                    By.XPATH,
+                    "//div[contains(@class,'compSelTblBody')"
+                    " and not(contains(@style,'display:none'))"
+                    " and not(contains(@style,'display: none'))]",
+                )
+            )
+        )
+
+    def _collect_ledger_tabs(self) -> list[dict[str, object]]:
+        tab_items = self.driver.find_elements(
+            By.XPATH, "//ul[contains(@class,'complaintSelTab')]//li"
+        )
+        tabs: list[dict[str, object]] = []
+        for index, tab in enumerate(tab_items):
+            text = tab.text.strip()
+            try:
+                name = tab.find_element(By.CSS_SELECTOR, "p").text.strip()
+            except NoSuchElementException:
+                name = re.sub(r"\d+", "", text).strip()
+
+            try:
+                count_text = tab.find_element(By.CSS_SELECTOR, "em").text
+                count = int(re.sub(r"\D+", "", count_text) or "0")
+            except NoSuchElementException:
+                count = self._parse_tab_count(text)
+
+            tabs.append(
+                {
+                    "index": index,
+                    "name": name,
+                    "count": count,
+                    "text": text,
+                    "element": tab,
+                }
+            )
+        return tabs
+
+    @staticmethod
+    def _find_first_available_tab(
+        tabs: list[dict[str, object]], names: tuple[str, ...]
+    ) -> dict[str, object] | None:
+        for name in names:
+            for tab in tabs:
+                if tab["name"] == name and int(tab["count"]) > 0:
+                    return tab
+        return None
+
+    def _click_ledger_tab(self, tab: dict[str, object], reason: str) -> None:
+        element = tab["element"]
+        if not isinstance(element, WebElement):
+            raise RuntimeError("Ledger tab element is not a WebElement")
+
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block:'center'});", element
+        )
+        time.sleep(0.3)
+        ActionChains(self.driver).move_to_element(element).click().perform()
+        self.logger.info(
+            "ledger tab selected: name=%s count=%s reason=%s text=%s",
+            tab["name"],
+            tab["count"],
+            reason,
+            str(tab["text"])[:80],
+        )
+
+    def _find_rendered_rows_by_ho(
+        self, active_tab_body: WebElement, target_ho: str
+    ) -> tuple[list[WebElement], list[str]]:
+        rows = active_tab_body.find_elements(
+            By.CSS_SELECTOR, ".ag-center-cols-container .ag-row[role='row']"
+        )
+        matches: list[WebElement] = []
+        rendered_hos: list[str] = []
+
+        for row in rows:
+            try:
+                ho_text = row.find_element(By.CSS_SELECTOR, ".ag-cell[col-id='hoNm']").text
+            except NoSuchElementException:
+                continue
+
+            normalized_ho = self._normalize_ho(ho_text)
+            if normalized_ho:
+                rendered_hos.append(normalized_ho)
+            if normalized_ho == target_ho:
+                matches.append(row)
+
+        return matches, rendered_hos
+
+    def _select_exclusive_row_by_address_detail(
+        self, address_detail: str | None
+    ) -> bool:
+        target_ho = self._extract_target_ho(address_detail)
+        if not target_ho:
+            self.logger.info("전유부 row 선택 생략: address_detail에서 호수를 추출할 수 없음")
+            return False
+
+        active_tab_body = self._get_active_ledger_tab_body()
+        try:
+            viewport = active_tab_body.find_element(By.CSS_SELECTOR, ".ag-body-viewport")
+        except NoSuchElementException:
+            self.logger.warning("전유부 row 선택 실패: ag-grid viewport를 찾을 수 없음")
+            return False
+
+        self.driver.execute_script("arguments[0].scrollTop = 0;", viewport)
+        time.sleep(self.SLEEP_INPUT)
+        matched_row_indexes: set[str] = set()
+
+        for attempt in range(100):
+            matches, rendered_hos = self._find_rendered_rows_by_ho(
+                active_tab_body, target_ho
+            )
+            scroll_top = int(
+                self.driver.execute_script(
+                    "return Math.round(arguments[0].scrollTop || 0);", viewport
+                )
+                or 0
+            )
+            self.logger.info(
+                "전유부 row 탐색: target_ho=%s attempt=%d scrollTop=%d rendered_hos=%s",
+                target_ho,
+                attempt + 1,
+                scroll_top,
+                ", ".join(rendered_hos[:3] + ["..."] + rendered_hos[-3:])
+                if len(rendered_hos) > 6
+                else ", ".join(rendered_hos),
+            )
+
+            for row in matches:
+                row_index = row.get_attribute("row-index")
+                if row_index is not None:
+                    matched_row_indexes.add(row_index)
+
+            if len(matched_row_indexes) > 1:
+                self.logger.warning(
+                    "전유부 row 선택 실패: hoNm=%s 매칭 row-index가 %s입니다.",
+                    target_ho,
+                    sorted(matched_row_indexes),
+                )
+                return False
+
+            scroll_height = int(
+                self.driver.execute_script("return arguments[0].scrollHeight || 0;", viewport)
+                or 0
+            )
+            client_height = int(
+                self.driver.execute_script("return arguments[0].clientHeight || 0;", viewport)
+                or 0
+            )
+            max_scroll_top = max(scroll_height - client_height, 0)
+            if scroll_top >= max_scroll_top - 2:
+                break
+
+            next_scroll_top = min(
+                scroll_top + max(int(client_height * 0.8), 42),
+                max_scroll_top,
+            )
+            self.driver.execute_script(
+                "arguments[0].scrollTop = arguments[1];",
+                viewport,
+                next_scroll_top,
+            )
+            time.sleep(self.SLEEP_INPUT)
+
+        if len(matched_row_indexes) == 1:
+            return self._click_exclusive_row_by_index(
+                active_tab_body,
+                viewport,
+                target_ho,
+                next(iter(matched_row_indexes)),
+            )
+
+        self.logger.info("전유부 row 선택 실패: hoNm=%s를 찾지 못함", target_ho)
+        return False
+
+    def _click_exclusive_row_by_index(
+        self,
+        active_tab_body: WebElement,
+        viewport: WebElement,
+        target_ho: str,
+        row_index: str,
+    ) -> bool:
+        scroll_top = max(int(row_index) * 42, 0)
+        self.driver.execute_script("arguments[0].scrollTop = arguments[1];", viewport, scroll_top)
+        time.sleep(self.SLEEP_CLICK)
+
+        for _ in range(10):
+            rows = active_tab_body.find_elements(
+                By.CSS_SELECTOR,
+                f".ag-center-cols-container .ag-row[row-index='{row_index}']",
+            )
+            for row in rows:
+                try:
+                    ho_text = row.find_element(By.CSS_SELECTOR, ".ag-cell[col-id='hoNm']").text
+                except NoSuchElementException:
+                    continue
+                if self._normalize_ho(ho_text) != target_ho:
+                    continue
+
+                checkbox = row.find_element(
+                    By.CSS_SELECTOR, ".ag-cell[col-id='0'] .ag-checkbox-input-wrapper"
+                )
+                self.driver.execute_script(
+                    "arguments[0].scrollIntoView({block:'center',inline:'center'});",
+                    checkbox,
+                )
+                time.sleep(self.SLEEP_INPUT)
+                ActionChains(self.driver).move_to_element(checkbox).click().perform()
+                self.logger.info(
+                    "전유부 row 선택 완료: hoNm=%s row_index=%s",
+                    target_ho,
+                    row_index,
+                )
+                return True
+            time.sleep(self.SLEEP_INPUT)
+
+        self.logger.info(
+            "전유부 row 선택 실패: row-index=%s 재렌더링 후 체크박스를 찾지 못함",
+            row_index,
+        )
+        return False
 
     def log_browser_context(self, label: str) -> None:
         """현재 브라우저 실행 환경을 로그로 남긴다."""
@@ -292,7 +591,7 @@ class BuildingLedgerBot:
         self.save_screenshot(f"step{step_num}_{step_name}")
         return True
 
-    def run(self, address: str) -> str | None:
+    def run(self, address: str, address_detail: str | None = None) -> str | None:
         """세움터에서 건축물대장를 발급하고 PDF 경로를 반환한다.
 
         Input:
@@ -309,7 +608,11 @@ class BuildingLedgerBot:
             - 각 단계 실패 시 즉시 None을 반환한다.
             - 다운로드 경로는 self.pdf_dir (기본값: ~/Downloads).
         """
-        self.logger.info("===== 건축물대장 발급 시작 - 주소: %s =====", address)
+        self.logger.info(
+            "===== 건축물대장 발급 시작 - 주소: %s, 상세주소: %s =====",
+            address,
+            address_detail,
+        )
 
         # 1단계: 세움터 접속
         def step1():
@@ -551,12 +854,10 @@ class BuildingLedgerBot:
             # nav 메뉴가 input 좌표를 가릴 수 있으므로 JS click으로 intercept 우회
             self.driver.execute_script("arguments[0].click();", keyword_input)
             keyword_input.clear()
-            # 도로명 + 번지만 입력 (예: '봉은사로 524')
-            # 쉼표 앞부분(층·호수 제거) 후 마지막 2토큰 = 도로명 + 번지
-            # 예: '국회대로53길 24-12, 제4층 제403호' → '국회대로53길 24-12'
-            road_name = " ".join(address.split(",")[0].split()[-2:])
-            keyword_input.send_keys(road_name)
-            self.logger.info("주소 입력: %s", road_name)
+            # 시도와 상세주소(층/호)는 제외하되 시군구는 포함해 동명 도로명 충돌을 줄인다.
+            search_keyword = self._build_address_search_keyword(address)
+            keyword_input.send_keys(search_keyword)
+            self.logger.info("주소 입력: %s", search_keyword)
             time.sleep(self.SLEEP_INPUT)
 
             # 팝업 내 '조회하기' 버튼 클릭
@@ -647,37 +948,65 @@ class BuildingLedgerBot:
 
         # 9단계: 건축물대장 종류 탭 선택 → 건물 목록 확인
         def step9():
-            # 건수(em)가 0 이상인 첫 번째 탭 클릭
-            tab_items = self.driver.find_elements(
-                By.XPATH, "//ul[contains(@class,'complaintSelTab')]//li"
+            tabs = self._collect_ledger_tabs()
+            self.logger.info("종류 탭 수: %d", len(tabs))
+            for tab in tabs:
+                self.logger.info(
+                    "  탭: index=%s name=%s count=%s text=%s",
+                    tab["index"],
+                    tab["name"],
+                    tab["count"],
+                    str(tab["text"])[:80],
+                )
+
+            exclusive_row_selected = False
+            target_address_detail = address_detail
+            if not target_address_detail and "," in address:
+                target_address_detail = address.split(",", 1)[1]
+
+            exclusive_tab = self._find_first_available_tab(
+                tabs, (self.LEDGER_TAB_EXCLUSIVE,)
             )
-            self.logger.info("종류 탭 수: %d", len(tab_items))
-            selected = False
-            for tab in tab_items:
-                tab_text = tab.text.strip()
-                self.logger.info("  탭 텍스트: %s", tab_text)
-                # 건수가 0이 아닌 탭 선택 (숫자만 추출)
-                nums = re.findall(r"\d+", tab_text)
-                if nums and int(nums[0]) > 0:
-                    # JS click은 프레임워크 이벤트를 발동하지 못하므로 ActionChains 사용
-                    self.driver.execute_script(
-                        "arguments[0].scrollIntoView({block:'center'});", tab
+            if exclusive_tab:
+                self._click_ledger_tab(exclusive_tab, "exclusive_available_probe")
+                time.sleep(self.SLEEP_PAGE_LOAD)
+                self.save_screenshot("mid_step9_exclusive_tab_probe")
+
+                exclusive_row_selected = self._select_exclusive_row_by_address_detail(
+                    target_address_detail
+                )
+                if exclusive_row_selected:
+                    self.save_screenshot("mid_step9_exclusive_row_selected")
+                else:
+                    tabs = self._collect_ledger_tabs()
+                    fallback_tab = self._find_first_available_tab(
+                        tabs, self.LEDGER_TAB_FALLBACK_AFTER_EXCLUSIVE
                     )
-                    time.sleep(0.3)
-                    ActionChains(self.driver).move_to_element(tab).click().perform()
-                    self.logger.info("탭 선택: %s", tab_text)
-                    selected = True
-                    break
-            if not selected:
-                self.logger.info("모든 탭 건수 0 → 첫 번째 탭 클릭")
-                if tab_items:
-                    self.driver.execute_script(
-                        "arguments[0].scrollIntoView({block:'center'});", tab_items[0]
+                    if fallback_tab is None:
+                        raise RuntimeError(
+                            "전유부 row 매칭 실패 후 폴백할 수 있는 탭이 없습니다."
+                        )
+                    self.logger.info(
+                        "전유부 row 매칭 실패 → 폴백 탭 선택: name=%s count=%s",
+                        fallback_tab["name"],
+                        fallback_tab["count"],
                     )
-                    time.sleep(0.3)
-                    ActionChains(self.driver).move_to_element(
-                        tab_items[0]
-                    ).click().perform()
+                    self._click_ledger_tab(
+                        fallback_tab, "exclusive_row_selection_failed_fallback"
+                    )
+            else:
+                fallback_tab = self._find_first_available_tab(
+                    tabs, self.LEDGER_TAB_FALLBACK_WITHOUT_EXCLUSIVE
+                )
+                if fallback_tab:
+                    self._click_ledger_tab(
+                        fallback_tab, "exclusive_absent_policy_fallback"
+                    )
+                elif tabs:
+                    self.logger.info("모든 탭 건수 0 → 첫 번째 탭 클릭")
+                    self._click_ledger_tab(tabs[0], "all_counts_zero_first_tab")
+                else:
+                    raise RuntimeError("건축물대장 종류 탭을 찾을 수 없습니다.")
             time.sleep(self.SLEEP_PAGE_LOAD)
 
             # ag-grid 건물 목록 로깅
@@ -695,30 +1024,24 @@ class BuildingLedgerBot:
             # 반드시 visible compSelTblBody 내부로 범위를 한정해야 함
             # 탭 전환 후 active compSelTblBody 대기
             # 프레임워크에 따라 'display:none' 또는 'display: none' 사용 가능
-            active_tab_body = self.wait.until(
-                EC.presence_of_element_located(
-                    (
-                        By.XPATH,
-                        "//div[contains(@class,'compSelTblBody')"
-                        " and not(contains(@style,'display:none'))"
-                        " and not(contains(@style,'display: none'))]",
-                    )
+            if exclusive_row_selected:
+                self.logger.info("전유부 매칭 row가 이미 선택되어 첫 번째 row 선택을 생략합니다.")
+            else:
+                active_tab_body = self._get_active_ledger_tab_body()
+                first_row_cb = active_tab_body.find_element(
+                    By.CSS_SELECTOR,
+                    ".ag-center-cols-container .ag-row[row-index='0'] .ag-checkbox-input-wrapper",
                 )
-            )
-            first_row_cb = active_tab_body.find_element(
-                By.CSS_SELECTOR,
-                ".ag-center-cols-container .ag-row[row-index='0'] .ag-checkbox-input-wrapper",
-            )
-            # JS execute_script click은 click 이벤트 하나만 dispatch →
-            # ag-grid는 mousedown→mouseup→click 시퀀스가 필요하므로 ActionChains 사용
-            self.driver.execute_script(
-                "arguments[0].scrollIntoView({block:'center',inline:'center'});",
-                first_row_cb,
-            )
-            time.sleep(self.SLEEP_INPUT)
-            ActionChains(self.driver).move_to_element(first_row_cb).click().perform()
-            self.logger.info("첫 번째 건물 행 체크박스 ActionChains 클릭 완료")
-            time.sleep(self.SLEEP_CLICK)
+                # JS execute_script click은 click 이벤트 하나만 dispatch →
+                # ag-grid는 mousedown→mouseup→click 시퀀스가 필요하므로 ActionChains 사용
+                self.driver.execute_script(
+                    "arguments[0].scrollIntoView({block:'center',inline:'center'});",
+                    first_row_cb,
+                )
+                time.sleep(self.SLEEP_INPUT)
+                ActionChains(self.driver).move_to_element(first_row_cb).click().perform()
+                self.logger.info("첫 번째 건물 행 체크박스 ActionChains 클릭 완료")
+                time.sleep(self.SLEEP_CLICK)
 
             # '신청할 민원 담기' 버튼 클릭 → complaintList에 건물 추가 → btnSubmit 활성화
             add_cart_btn = self.wait.until(

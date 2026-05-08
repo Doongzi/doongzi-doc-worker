@@ -17,6 +17,19 @@ class DocumentTypeEnum(KoreanEnum):
     CONTRACT = ("CONTRACT", "임대차계약서")
 
 
+class LedgerTypeEnum(KoreanEnum):
+    EXCLUSIVE = ("EXCLUSIVE", "전유부")
+    TITLE = ("TITLE", "표제부")
+    GENERAL = ("GENERAL", "일반건축물")
+    MULTI_FAMILY = ("MULTI_FAMILY", "다가구")
+    DORMITORY = ("DORMITORY", "임대형기숙사")
+
+
+class FileRoleEnum(KoreanEnum):
+    PRIMARY = ("PRIMARY", "사용자 제공")
+    ANALYSIS = ("ANALYSIS", "내부 분석")
+
+
 class TaskStatusEnum(KoreanEnum):
     PENDING = ("PENDING", "대기 중")
     PROCESSING = ("PROCESSING", "처리 중")

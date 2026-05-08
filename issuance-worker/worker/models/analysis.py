@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, TimestampMixin
-from .enums import DocumentTypeEnum
+from .enums import DocumentTypeEnum, FileRoleEnum, LedgerTypeEnum
 
 
 class File(Base, TimestampMixin):
@@ -27,6 +27,16 @@ class File(Base, TimestampMixin):
 
     document_type: Mapped[DocumentTypeEnum] = mapped_column(
         Enum(DocumentTypeEnum, native_enum=False)
+    )
+    ledger_type: Mapped[LedgerTypeEnum | None] = mapped_column(
+        Enum(LedgerTypeEnum, native_enum=False, length=20),
+        nullable=True,
+    )
+    file_role: Mapped[FileRoleEnum] = mapped_column(
+        Enum(FileRoleEnum, native_enum=False, length=20),
+        default=FileRoleEnum.PRIMARY,
+        server_default=FileRoleEnum.PRIMARY.value,
+        nullable=False,
     )
     s3_url: Mapped[str | None] = mapped_column(String(255))
     ocr_text: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

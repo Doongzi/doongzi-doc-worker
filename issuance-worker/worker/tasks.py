@@ -36,7 +36,9 @@ from utils.violation_detector import detect_violation_from_pdf
 from worker.models.analysis import File
 from worker.models.enums import (
     DocumentTypeEnum,
+    FileRoleEnum,
     IssuanceErrorCodeEnum,
+    LedgerTypeEnum,
     OcrErrorCodeEnum,
     TaskStatusEnum,
 )
@@ -125,6 +127,8 @@ async def _save_success(
     nest_id: uuid.UUID,
     doc_type: DocumentTypeEnum,
     s3_key: str,
+    ledger_type: LedgerTypeEnum | None = None,
+    file_role: FileRoleEnum = FileRoleEnum.PRIMARY,
 ) -> uuid.UUID:
     """
     Input:
@@ -132,6 +136,8 @@ async def _save_success(
         - nest_id (uuid.UUID): 발급 파일이 연결될 Nest ID
         - doc_type (DocumentTypeEnum): 저장할 문서 유형
         - s3_key (str): 업로드 완료된 S3 객체 키
+        - ledger_type (LedgerTypeEnum | None): 건축물대장 세부 유형
+        - file_role (FileRoleEnum): 사용자 제공/내부 분석 파일 구분
 
     Output:
         - uuid.UUID: 생성 또는 갱신된 File 레코드의 ID
@@ -143,6 +149,9 @@ async def _save_success(
         - File 레코드를 생성한 뒤 IssuanceTask 상태를 SUCCESS로 변경합니다.
         - 생성된 File ID를 IssuanceTask.file_id에 연결합니다.
     """
+    if doc_type != DocumentTypeEnum.LEDGER:
+        ledger_type = None
+
     session_factory = get_session_factory()
     async with session_factory() as session:
         if doc_type == DocumentTypeEnum.LEDGER:
@@ -160,9 +169,15 @@ async def _save_success(
             file_record = existing_result.scalar_one_or_none()
             if file_record:
                 file_record.s3_url = s3_key
+                file_record.ledger_type = ledger_type
+                file_record.file_role = file_role
             else:
                 file_record = File(
-                    nest_id=nest_id, document_type=doc_type, s3_url=s3_key
+                    nest_id=nest_id,
+                    document_type=doc_type,
+                    ledger_type=ledger_type,
+                    file_role=file_role,
+                    s3_url=s3_key,
                 )
                 session.add(file_record)
                 await session.flush()
@@ -170,6 +185,8 @@ async def _save_success(
             file_record = File(
                 nest_id=nest_id,
                 document_type=doc_type,
+                ledger_type=ledger_type,
+                file_role=file_role,
                 s3_url=s3_key,
             )
             session.add(file_record)

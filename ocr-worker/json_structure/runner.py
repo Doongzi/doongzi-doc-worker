@@ -100,12 +100,29 @@ SCHEMA_SECTION_DEFAULT = {
 }
 
 
+# OCR 오인식 문자 치환 테이블
+# 새 케이스 추가 시 여기에만 한 줄 추가하면 됨
+# (셀 텍스트 저장 전처리 + 매칭 정규화 양쪽에 자동 적용)
+_OCR_CHAR_FIXES: list[tuple[str, str]] = [
+    ("丑", "표"),   # 한자 → 한글
+    ("フ}", "가"),  # 가타카나 フ + } 가 주소의 "가"로 오인식
+]
+
+
+def clean_ocr_text(text: str) -> str:
+    """실제 저장되는 셀 텍스트에서 OCR 오인식 문자를 보정합니다.
+    NFKC 정규화 전에 치환해야 가타카나·한자 등이 변형되기 전에 잡을 수 있습니다."""
+    s = text or ""
+    for wrong, correct in _OCR_CHAR_FIXES:
+        s = s.replace(wrong, correct)
+    return unicodedata.normalize("NFKC", s)
+
+
 def normalize_for_match(text: str) -> str:
-    s = unicodedata.normalize("NFKC", text or "")
+    s = clean_ocr_text(text)
     s = re.sub(r"<[^>]+>", "", s)
     s = s.lower()
-    # OCR 치환 (빈도 높은 케이스)
-    s = s.replace("丑", "표")
+    # 자간 띄어쓰기 오류 (매칭용)
     s = s.replace("제 부", "제부")
     s = s.replace("기 타 사 항", "기타사항")
     s = s.replace("등 기 목 적", "등기목적")
@@ -623,7 +640,7 @@ def convert(merged_dir: Path, document_id: str) -> Dict[str, Any]:
             for ci, col_name in enumerate(columns):
                 cells = buckets.get(ci, [])
                 used_cell_indices.extend([c.cell_index for c in cells])
-                text_all = "\n".join([c.text for c in cells if c.text]).strip()
+                text_all = "\n".join([clean_ocr_text(c.text) for c in cells if c.text]).strip()
                 canceled_lines: List[Dict[str, Any]] = []
                 canceled_flag = False
                 for c in cells:

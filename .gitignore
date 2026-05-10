@@ -5,6 +5,7 @@
 # logs/
 .pipeline_tmp/
 data/
+ocr-worker/json_structure/*.json
 chrome-profile/
 
 # 확장자로 무시

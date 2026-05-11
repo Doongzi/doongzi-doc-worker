@@ -8,7 +8,13 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, TimestampMixin
-from .enums import DocumentTypeEnum, IssuanceErrorCodeEnum, IssuanceTriggeredByEnum, TaskStatusEnum
+from .enums import (
+    DocumentTypeEnum,
+    IssuanceErrorCodeEnum,
+    IssuanceTriggeredByEnum,
+    RegistryChangeStatusEnum,
+    TaskStatusEnum,
+)
 
 
 class IssuanceTask(Base, TimestampMixin):
@@ -44,6 +50,19 @@ class IssuanceTask(Base, TimestampMixin):
     file_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("file.id", ondelete="SET NULL")
     )
+    previous_file_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("file.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    previous_report_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("llm_report.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    source_status_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("checklist_status.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    source_item_key: Mapped[str | None] = mapped_column(String(50), nullable=True)
     error_code: Mapped[IssuanceErrorCodeEnum | None] = mapped_column(
         Enum(IssuanceErrorCodeEnum, native_enum=False)
     )
@@ -55,6 +74,18 @@ class IssuanceTask(Base, TimestampMixin):
         server_default="AUTO",
     )
     visible_to_user_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    issued_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    change_status: Mapped[RegistryChangeStatusEnum | None] = mapped_column(
+        Enum(RegistryChangeStatusEnum, native_enum=False, length=20),
+        nullable=True,
+    )
+    change_checked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )

@@ -7,7 +7,9 @@ from sqlalchemy import DateTime, Enum, ForeignKey, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
+from .analysis import LLMReport as _LLMReport
 from .base import Base, TimestampMixin
+from .checklist import ChecklistStatus as _ChecklistStatus
 from .enums import (
     DocumentTypeEnum,
     IssuanceErrorCodeEnum,
@@ -15,6 +17,8 @@ from .enums import (
     RegistryChangeStatusEnum,
     TaskStatusEnum,
 )
+
+_ = (_LLMReport, _ChecklistStatus)
 
 
 class IssuanceTask(Base, TimestampMixin):

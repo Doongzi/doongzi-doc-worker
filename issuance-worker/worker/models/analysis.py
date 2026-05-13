@@ -4,7 +4,7 @@
 import uuid
 from typing import Any
 
-from sqlalchemy import Enum, ForeignKey, String, Text, text
+from sqlalchemy import Enum, ForeignKey, String, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -48,7 +48,6 @@ class LLMReport(Base, TimestampMixin):
         ForeignKey("file.id", ondelete="SET NULL")
     )
 
-    input_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
     output_report: Mapped[dict[str, Any]] = mapped_column(JSONB)
-    summary: Mapped[str | None] = mapped_column(Text)
+    summary: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     ai_model: Mapped[str] = mapped_column(String(50))

@@ -1164,8 +1164,6 @@ class PaymentHandler:
         actual_pw = pw_input.get_attribute("value")
         self.logger.info(f"비밀번호 입력 완료 - value 길이: {len(actual_pw)}")
 
-        self.bot.save_screenshot("login_after_input")
-
         # 비회원 로그인 버튼 클릭 (btn_popup_nmbr_login)
         login_btn = self.find_visible("//input[contains(@id, 'btn_popup_nmbr_login')]")
         if not login_btn:
@@ -1186,8 +1184,6 @@ class PaymentHandler:
         except Exception:
             pass
 
-        self.bot.save_screenshot("login_after_submit")
-
         # WebSquare DOM 팝업 처리 — 정보 확인 or 에러 팝업
         confirm_popup = self.find_visible("//*[contains(., '숙지하시기 바랍니다')]")
         error_popup = self.find_visible("//*[contains(., '일치하지 않습니다')]")
@@ -1204,7 +1200,6 @@ class PaymentHandler:
                 time.sleep(self.bot.SLEEP_PAGE_LOAD)
             else:
                 self.logger.warning("확인 버튼을 찾을 수 없음")
-            self.bot.save_screenshot("login_confirmed")
         elif error_popup:
             self.logger.error(f"로그인 실패 팝업: {error_popup.text}")
             confirm_btn = self.find_visible("//a[contains(@id, 'btn_confirm')]")

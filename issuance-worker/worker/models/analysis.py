@@ -30,3 +30,24 @@ class File(Base, TimestampMixin):
     )
     s3_url: Mapped[str | None] = mapped_column(String(255))
     ocr_text: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+
+class LLMReport(Base, TimestampMixin):
+    __tablename__ = "llm_report"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
+    nest_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("nest.id", ondelete="SET NULL")
+    )
+    file_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("file.id", ondelete="SET NULL")
+    )
+
+    output_report: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    summary: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    ai_model: Mapped[str] = mapped_column(String(50))

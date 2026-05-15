@@ -34,6 +34,13 @@ class IssuanceTriggeredByEnum(KoreanEnum):
     MANUAL_UPLOAD = ("MANUAL_UPLOAD", "사용자 직접 업로드")
 
 
+class RegistryChangeStatusEnum(KoreanEnum):
+    PENDING = ("PENDING", "변동 확인 대기")
+    UNCHANGED = ("UNCHANGED", "변동 없음")
+    CHANGED = ("CHANGED", "변동 있음")
+    FAILED = ("FAILED", "변동 확인 실패")
+
+
 class IssuanceErrorCodeEnum(KoreanEnum):
     DUPLICATE_PAYMENT = ("DUPLICATE_PAYMENT", "중복결제")
     INSUFFICIENT_BALANCE = ("INSUFFICIENT_BALANCE", "잔액 부족")

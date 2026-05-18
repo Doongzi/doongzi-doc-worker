@@ -41,6 +41,7 @@ from webdriver_manager.chrome import ChromeDriverManager
 
 # 이관 출처: doongzi-backend/app/domains/checklist/utils/building_ledger/building_ledger_issuance.py
 # 원본 import: from app.core.config import get_settings
+from utils.chrome_profile import cleanup_chrome_profile_processes, resolve_chrome_profile_dir
 from worker.config import get_settings
 
 
@@ -119,13 +120,9 @@ class BuildingLedgerBot:
         options = Options()
         if headless:
             options.add_argument("--headless=new")
-        profile_dir = os.getenv(
-            "CHROME_PROFILE_DIR",
-            os.path.abspath(
-                os.path.join(os.path.dirname(__file__), "..", "..", "chrome-profile")
-            ),
-        )
+        profile_dir = resolve_chrome_profile_dir()
         os.makedirs(profile_dir, mode=0o700, exist_ok=True)
+        cleanup_chrome_profile_processes(profile_dir)
         options.add_argument(f"--user-data-dir={profile_dir}")
         self.logger.info("Chrome profile dir: %s", profile_dir)
         options.add_argument("--window-size=1920,1080")

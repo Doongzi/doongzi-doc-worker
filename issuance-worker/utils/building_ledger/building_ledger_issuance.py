@@ -60,6 +60,13 @@ class LedgerIssueResult:
     fallback_reason: str | None = None
 
 
+@dataclass(frozen=True)
+class LedgerRowCandidate:
+    row_index: str
+    row_text: str
+    dong_text: str | None = None
+
+
 class BuildingLedgerBot:
     """세움터 건축물대장 자동 발급 봇."""
 
@@ -286,6 +293,31 @@ class BuildingLedgerBot:
             return cls._normalize_ho(number_candidates[-1])
         return None
 
+    @staticmethod
+    def _normalize_dong(value: str | None) -> str | None:
+        if not value:
+            return None
+        normalized = re.sub(r"\s+", "", value).upper()
+        normalized = re.sub(r"^제", "", normalized)
+        normalized = re.sub(r"동$", "", normalized)
+        if normalized.isdigit():
+            return str(int(normalized))
+        return normalized or None
+
+    @classmethod
+    def _extract_target_dong(cls, address_detail: str | None) -> str | None:
+        if not address_detail:
+            return None
+
+        detail = address_detail.strip().upper()
+        dong_candidates = re.findall(
+            r"(?:제\s*)?([A-Z가-힣]?\s*\d{1,4}[A-Z가-힣]?)\s*동",
+            detail,
+        )
+        if dong_candidates:
+            return cls._normalize_dong(dong_candidates[-1])
+        return None
+
     def _get_active_ledger_tab_body(self) -> WebElement:
         return self.wait.until(
             EC.presence_of_element_located(
@@ -498,6 +530,7 @@ class BuildingLedgerBot:
                 )
                 time.sleep(self.SLEEP_INPUT)
                 ActionChains(self.driver).move_to_element(checkbox).click().perform()
+                self.selected_row_text = row.text.strip()
                 self.logger.info(
                     "전유부 row 선택 완료: hoNm=%s row_index=%s",
                     target_ho,
@@ -511,6 +544,184 @@ class BuildingLedgerBot:
             row_index,
         )
         return False
+
+    def _collect_rendered_row_candidates(
+        self, active_tab_body: WebElement
+    ) -> list[LedgerRowCandidate]:
+        rows = active_tab_body.find_elements(
+            By.CSS_SELECTOR, ".ag-center-cols-container .ag-row[role='row']"
+        )
+        candidates: list[LedgerRowCandidate] = []
+        for row in rows:
+            row_index = row.get_attribute("row-index")
+            if row_index is None:
+                continue
+
+            row_text = row.text.strip()
+            try:
+                dong_text = row.find_element(
+                    By.CSS_SELECTOR, ".ag-cell[col-id='dongNm']"
+                ).text
+            except NoSuchElementException:
+                dong_text = None
+
+            candidates.append(
+                LedgerRowCandidate(
+                    row_index=row_index,
+                    row_text=row_text,
+                    dong_text=dong_text.strip() if dong_text else None,
+                )
+            )
+        return candidates
+
+    def _collect_fallback_row_candidates(
+        self, active_tab_body: WebElement, viewport: WebElement
+    ) -> list[LedgerRowCandidate]:
+        self.driver.execute_script("arguments[0].scrollTop = 0;", viewport)
+        time.sleep(self.SLEEP_INPUT)
+
+        candidates_by_index: dict[str, LedgerRowCandidate] = {}
+        for attempt in range(100):
+            for candidate in self._collect_rendered_row_candidates(active_tab_body):
+                candidates_by_index.setdefault(candidate.row_index, candidate)
+
+            scroll_top = int(
+                self.driver.execute_script(
+                    "return Math.round(arguments[0].scrollTop || 0);", viewport
+                )
+                or 0
+            )
+            scroll_height = (
+                int(
+                    self.driver.execute_script(
+                        "return arguments[0].scrollHeight || 0;", viewport
+                    )
+                    or 0
+                )
+            )
+            client_height = (
+                int(
+                    self.driver.execute_script(
+                        "return arguments[0].clientHeight || 0;", viewport
+                    )
+                    or 0
+                )
+            )
+            max_scroll_top = max(scroll_height - client_height, 0)
+
+            self.logger.info(
+                "fallback row 수집: attempt=%d scrollTop=%d collected=%d",
+                attempt + 1,
+                scroll_top,
+                len(candidates_by_index),
+            )
+            if scroll_top >= max_scroll_top - 2:
+                break
+
+            next_scroll_top = min(
+                scroll_top + max(int(client_height * 0.8), 42),
+                max_scroll_top,
+            )
+            self.driver.execute_script(
+                "arguments[0].scrollTop = arguments[1];",
+                viewport,
+                next_scroll_top,
+            )
+            time.sleep(self.SLEEP_INPUT)
+
+        return sorted(
+            candidates_by_index.values(),
+            key=lambda item: int(item.row_index),
+        )
+
+    def _matches_dong(self, candidate: LedgerRowCandidate, target_dong: str) -> bool:
+        normalized_dong = self._normalize_dong(candidate.dong_text)
+        if normalized_dong == target_dong:
+            return True
+
+        compact_row_text = re.sub(r"\s+", "", candidate.row_text).upper()
+        return target_dong in compact_row_text or f"{target_dong}동" in compact_row_text
+
+    def _click_row_candidate(
+        self,
+        active_tab_body: WebElement,
+        viewport: WebElement,
+        candidate: LedgerRowCandidate,
+    ) -> bool:
+        scroll_top = max(int(candidate.row_index) * 42, 0)
+        self.driver.execute_script(
+            "arguments[0].scrollTop = arguments[1];", viewport, scroll_top
+        )
+        time.sleep(self.SLEEP_CLICK)
+
+        for _ in range(10):
+            rows = active_tab_body.find_elements(
+                By.CSS_SELECTOR,
+                f".ag-center-cols-container .ag-row[row-index='{candidate.row_index}']",
+            )
+            for row in rows:
+                checkbox = row.find_element(
+                    By.CSS_SELECTOR, ".ag-checkbox-input-wrapper"
+                )
+                self.driver.execute_script(
+                    "arguments[0].scrollIntoView({block:'center',inline:'center'});",
+                    checkbox,
+                )
+                time.sleep(self.SLEEP_INPUT)
+                ActionChains(self.driver).move_to_element(checkbox).click().perform()
+                self.selected_row_text = row.text.strip() or candidate.row_text
+                return True
+            time.sleep(self.SLEEP_INPUT)
+
+        return False
+
+    def _select_fallback_row_by_address_detail(
+        self, address_detail: str | None
+    ) -> bool:
+        active_tab_body = self._get_active_ledger_tab_body()
+        try:
+            viewport = active_tab_body.find_element(By.CSS_SELECTOR, ".ag-body-viewport")
+        except NoSuchElementException:
+            self.logger.warning("fallback row 선택 실패: ag-grid viewport를 찾을 수 없음")
+            return False
+
+        candidates = self._collect_fallback_row_candidates(active_tab_body, viewport)
+        if not candidates:
+            self.logger.warning("fallback row 선택 실패: 선택 가능한 row가 없음")
+            return False
+
+        selected_candidate = candidates[0]
+        target_dong = self._extract_target_dong(address_detail)
+        if len(candidates) == 1:
+            self.selected_reason = "fallback_single_row"
+        elif target_dong:
+            dong_matches = [
+                candidate
+                for candidate in candidates
+                if self._matches_dong(candidate, target_dong)
+            ]
+            if len(dong_matches) == 1:
+                selected_candidate = dong_matches[0]
+                self.selected_reason = "fallback_dong_match"
+            else:
+                self.selected_reason = "fallback_first_row_without_dong_match"
+                self.logger.info(
+                    "fallback 동 매칭 실패 또는 복수: target_dong=%s matches=%d",
+                    target_dong,
+                    len(dong_matches),
+                )
+        else:
+            self.selected_reason = "fallback_first_row_without_dong_match"
+
+        clicked = self._click_row_candidate(active_tab_body, viewport, selected_candidate)
+        if clicked:
+            self.logger.info(
+                "fallback row 선택 완료: row_index=%s reason=%s row_text=%s",
+                selected_candidate.row_index,
+                self.selected_reason,
+                (self.selected_row_text or selected_candidate.row_text)[:100],
+            )
+        return clicked
 
     def log_browser_context(self, label: str) -> None:
         """현재 브라우저 실행 환경을 로그로 남긴다."""
@@ -1043,6 +1254,8 @@ class BuildingLedgerBot:
                         fallback_tab["name"],
                         fallback_tab["count"],
                     )
+                    self.fallback_from = self.LEDGER_TAB_EXCLUSIVE
+                    self.fallback_reason = "exclusive_row_match_failed"
                     self._click_ledger_tab(
                         fallback_tab, "exclusive_row_selection_failed_fallback"
                     )
@@ -1079,21 +1292,8 @@ class BuildingLedgerBot:
             if exclusive_row_selected:
                 self.logger.info("전유부 매칭 row가 이미 선택되어 첫 번째 row 선택을 생략합니다.")
             else:
-                active_tab_body = self._get_active_ledger_tab_body()
-                first_row_cb = active_tab_body.find_element(
-                    By.CSS_SELECTOR,
-                    ".ag-center-cols-container .ag-row[row-index='0'] .ag-checkbox-input-wrapper",
-                )
-                # JS execute_script click은 click 이벤트 하나만 dispatch →
-                # ag-grid는 mousedown→mouseup→click 시퀀스가 필요하므로 ActionChains 사용
-                self.driver.execute_script(
-                    "arguments[0].scrollIntoView({block:'center',inline:'center'});",
-                    first_row_cb,
-                )
-                time.sleep(self.SLEEP_INPUT)
-                ActionChains(self.driver).move_to_element(first_row_cb).click().perform()
-                self.logger.info("첫 번째 건물 행 체크박스 ActionChains 클릭 완료")
-                time.sleep(self.SLEEP_CLICK)
+                if not self._select_fallback_row_by_address_detail(target_address_detail):
+                    raise RuntimeError("fallback row를 선택하지 못했습니다.")
 
             # '신청할 민원 담기' 버튼 클릭 → complaintList에 건물 추가 → btnSubmit 활성화
             add_cart_btn = self.wait.until(

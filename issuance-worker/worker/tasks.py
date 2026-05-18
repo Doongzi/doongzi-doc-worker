@@ -175,6 +175,7 @@ async def _save_success(
                     File.nest_id == nest_id,
                     File.document_type == DocumentTypeEnum.LEDGER,
                     File.s3_url.is_(None),
+                    File.file_role == FileRoleEnum.PRIMARY,
                 )
                 .order_by(File.created_at.desc())
                 .limit(1)

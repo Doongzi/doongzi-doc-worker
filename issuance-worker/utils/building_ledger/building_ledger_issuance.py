@@ -322,7 +322,10 @@ class BuildingLedgerBot:
 
         detail = address_detail.strip().upper()
         dong_candidates = re.findall(
-            r"(?:제\s*)?([A-Z가-힣]?\s*\d{1,4}[A-Z가-힣]?)\s*동",
+            r"(?:^|[^A-Z가-힣0-9])(?:제\s*)?"
+            r"([A-Z가-힣0-9][A-Z가-힣0-9-]{0,15})\s*동"
+            r"(?=\s*(?:(?:B\s*\d+|지하\s*\d+|\d+)\s*층|[A-Z0-9-]+\s*호)"
+            r"|$|[^A-Z가-힣0-9])",
             detail,
         )
         if dong_candidates:

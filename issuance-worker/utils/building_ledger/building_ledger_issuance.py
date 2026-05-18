@@ -65,6 +65,7 @@ class LedgerRowCandidate:
     row_index: str
     row_text: str
     dong_text: str | None = None
+    ho_text: str | None = None
 
 
 class BuildingLedgerBot:
@@ -388,28 +389,90 @@ class BuildingLedgerBot:
             str(tab["text"])[:80],
         )
 
-    def _find_rendered_rows_by_ho(
-        self, active_tab_body: WebElement, target_ho: str
-    ) -> tuple[list[WebElement], list[str]]:
+    def _collect_rendered_exclusive_row_candidates(
+        self, active_tab_body: WebElement
+    ) -> list[LedgerRowCandidate]:
         rows = active_tab_body.find_elements(
             By.CSS_SELECTOR, ".ag-center-cols-container .ag-row[role='row']"
         )
-        matches: list[WebElement] = []
-        rendered_hos: list[str] = []
+        candidates: list[LedgerRowCandidate] = []
 
         for row in rows:
+            row_index = row.get_attribute("row-index")
+            if row_index is None:
+                continue
+
+            row_text = row.text.strip()
             try:
                 ho_text = row.find_element(By.CSS_SELECTOR, ".ag-cell[col-id='hoNm']").text
             except NoSuchElementException:
-                continue
+                ho_text = None
 
-            normalized_ho = self._normalize_ho(ho_text)
-            if normalized_ho:
-                rendered_hos.append(normalized_ho)
-            if normalized_ho == target_ho:
-                matches.append(row)
+            try:
+                dong_text = row.find_element(
+                    By.CSS_SELECTOR, ".ag-cell[col-id='dongNm']"
+                ).text
+            except NoSuchElementException:
+                dong_text = None
 
-        return matches, rendered_hos
+            candidates.append(
+                LedgerRowCandidate(
+                    row_index=row_index,
+                    row_text=row_text,
+                    dong_text=dong_text.strip() if dong_text else None,
+                    ho_text=ho_text.strip() if ho_text else None,
+                )
+            )
+
+        return candidates
+
+    def _select_exclusive_row_candidate(
+        self,
+        candidates_by_index: dict[str, LedgerRowCandidate],
+        target_ho: str,
+        target_dong: str | None,
+    ) -> tuple[LedgerRowCandidate | None, str | None]:
+        ho_matches = [
+            candidate
+            for candidate in candidates_by_index.values()
+            if self._normalize_ho(candidate.ho_text) == target_ho
+        ]
+        if not ho_matches:
+            return None, None
+
+        if target_dong:
+            dong_ho_matches = [
+                candidate
+                for candidate in ho_matches
+                if self._matches_dong(candidate, target_dong)
+            ]
+            if len(dong_ho_matches) == 1:
+                return dong_ho_matches[0], "exclusive_dong_ho_exact_match"
+            if len(dong_ho_matches) > 1:
+                self.logger.warning(
+                    "전유부 row 선택 실패: dong=%s ho=%s 매칭 row-index가 %s입니다.",
+                    target_dong,
+                    target_ho,
+                    sorted(candidate.row_index for candidate in dong_ho_matches),
+                )
+                return None, None
+
+            self.logger.info(
+                "전유부 동+호 매칭 실패: target_dong=%s target_ho=%s ho_matches=%d",
+                target_dong,
+                target_ho,
+                len(ho_matches),
+            )
+
+        if len(ho_matches) == 1:
+            return ho_matches[0], "exclusive_ho_exact_match"
+
+        self.logger.warning(
+            "전유부 row 선택 실패: hoNm=%s 매칭 row-index가 %s입니다.",
+            target_ho,
+            sorted(candidate.row_index for candidate in ho_matches),
+        )
+        return None, None
 
     def _select_exclusive_row_by_address_detail(
         self, address_detail: str | None
@@ -419,6 +482,7 @@ class BuildingLedgerBot:
             self.logger.info("전유부 row 선택 생략: address_detail에서 호수를 추출할 수 없음")
             return False
 
+        target_dong = self._extract_target_dong(address_detail)
         active_tab_body = self._get_active_ledger_tab_body()
         try:
             viewport = active_tab_body.find_element(By.CSS_SELECTOR, ".ag-body-viewport")
@@ -428,12 +492,19 @@ class BuildingLedgerBot:
 
         self.driver.execute_script("arguments[0].scrollTop = 0;", viewport)
         time.sleep(self.SLEEP_INPUT)
-        matched_row_indexes: set[str] = set()
+        candidates_by_index: dict[str, LedgerRowCandidate] = {}
 
         for attempt in range(100):
-            matches, rendered_hos = self._find_rendered_rows_by_ho(
-                active_tab_body, target_ho
-            )
+            for candidate in self._collect_rendered_exclusive_row_candidates(
+                active_tab_body
+            ):
+                candidates_by_index.setdefault(candidate.row_index, candidate)
+
+            rendered_hos = [
+                normalized_ho
+                for candidate in candidates_by_index.values()
+                if (normalized_ho := self._normalize_ho(candidate.ho_text))
+            ]
             scroll_top = int(
                 self.driver.execute_script(
                     "return Math.round(arguments[0].scrollTop || 0);", viewport
@@ -441,27 +512,17 @@ class BuildingLedgerBot:
                 or 0
             )
             self.logger.info(
-                "전유부 row 탐색: target_ho=%s attempt=%d scrollTop=%d rendered_hos=%s",
+                "전유부 row 탐색: target_dong=%s target_ho=%s attempt=%d "
+                "scrollTop=%d collected=%d rendered_hos=%s",
+                target_dong,
                 target_ho,
                 attempt + 1,
                 scroll_top,
+                len(candidates_by_index),
                 ", ".join(rendered_hos[:3] + ["..."] + rendered_hos[-3:])
                 if len(rendered_hos) > 6
                 else ", ".join(rendered_hos),
             )
-
-            for row in matches:
-                row_index = row.get_attribute("row-index")
-                if row_index is not None:
-                    matched_row_indexes.add(row_index)
-
-            if len(matched_row_indexes) > 1:
-                self.logger.warning(
-                    "전유부 row 선택 실패: hoNm=%s 매칭 row-index가 %s입니다.",
-                    target_ho,
-                    sorted(matched_row_indexes),
-                )
-                return False
 
             scroll_height = int(
                 self.driver.execute_script("return arguments[0].scrollHeight || 0;", viewport)
@@ -486,13 +547,21 @@ class BuildingLedgerBot:
             )
             time.sleep(self.SLEEP_INPUT)
 
-        if len(matched_row_indexes) == 1:
-            return self._click_exclusive_row_by_index(
+        selected_candidate, selected_reason = self._select_exclusive_row_candidate(
+            candidates_by_index,
+            target_ho,
+            target_dong,
+        )
+        if selected_candidate:
+            clicked = self._click_exclusive_row_by_index(
                 active_tab_body,
                 viewport,
                 target_ho,
-                next(iter(matched_row_indexes)),
+                selected_candidate.row_index,
             )
+            if clicked:
+                self.selected_reason = selected_reason
+            return clicked
 
         self.logger.info("전유부 row 선택 실패: hoNm=%s를 찾지 못함", target_ho)
         return False
@@ -639,8 +708,13 @@ class BuildingLedgerBot:
         if normalized_dong == target_dong:
             return True
 
-        compact_row_text = re.sub(r"\s+", "", candidate.row_text).upper()
-        return target_dong in compact_row_text or f"{target_dong}동" in compact_row_text
+        row_text = candidate.row_text.upper()
+        dong_pattern = (
+            rf"(?:^|[^A-Z가-힣0-9])"
+            rf"(?:제\s*)?{re.escape(target_dong)}\s*동"
+            rf"(?:$|[^A-Z가-힣0-9])"
+        )
+        return re.search(dong_pattern, row_text) is not None
 
     def _click_row_candidate(
         self,
@@ -1238,7 +1312,6 @@ class BuildingLedgerBot:
                     target_address_detail
                 )
                 if exclusive_row_selected:
-                    self.selected_reason = "exclusive_exact_match"
                     self.save_screenshot("mid_step9_exclusive_row_selected")
                 else:
                     tabs = self._collect_ledger_tabs()

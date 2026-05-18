@@ -72,6 +72,18 @@ def _parse_task_id(task_id: str | uuid.UUID) -> uuid.UUID:
     return uuid.UUID(task_id)
 
 
+def _to_ledger_type(value: str | None) -> LedgerTypeEnum | None:
+    if value is None:
+        logger.warning("Ledger issuance result has no ledger_type")
+        return None
+
+    try:
+        return LedgerTypeEnum(value)
+    except ValueError:
+        logger.warning("Unknown ledger_type from ledger issuance result: %s", value)
+        return None
+
+
 class ClassifiedIssuanceTaskError(Exception):
     """에러 코드를 포함해 Celery `on_failure`까지 전달할 발급 task 예외."""
 
@@ -739,6 +751,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 return
 
             pdf_path = issue_result.pdf_path
+            ledger_type = _to_ledger_type(issue_result.ledger_type)
             s3_key = build_s3_key(nest_uuid, "ledger", bot.timestamp)
             try:
                 upload_file(pdf_path, s3_key)
@@ -760,6 +773,8 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                     nest_uuid,
                     DocumentTypeEnum.LEDGER,
                     s3_key,
+                    ledger_type=ledger_type,
+                    file_role=FileRoleEnum.PRIMARY,
                 )
             except Exception:
                 logger.exception(
@@ -772,9 +787,13 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 return
 
             logger.info(
-                "Ledger issuance succeeded: issuance_task_id=%s, s3_key=%s",
+                "Ledger issuance succeeded: issuance_task_id=%s, s3_key=%s, "
+                "ledger_type=%s, selected_tab=%s, selected_reason=%s",
                 issuance_task_id,
                 s3_key,
+                ledger_type,
+                issue_result.selected_tab_name,
+                issue_result.selected_reason,
             )
 
             try:

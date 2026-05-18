@@ -278,7 +278,8 @@ class BuildingLedgerBot:
 
         detail = address_detail.strip().upper()
         ho_candidates = re.findall(
-            r"(?:제\s*)?([A-Z가-힣]?\s*\d{1,5}[A-Z가-힣]?)\s*호",
+            r"(?:^|[^A-Z가-힣0-9])(?:제\s*)?"
+            r"([A-Z가-힣]?\s*\d{1,5}[A-Z가-힣]?)\s*호",
             detail,
         )
         if ho_candidates:

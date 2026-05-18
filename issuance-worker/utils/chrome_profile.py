@@ -17,7 +17,7 @@ def resolve_chrome_profile_dir() -> str:
 
 
 def cleanup_chrome_profile_processes(profile_dir: str) -> None:
-    """Kill stale Chrome processes that still hold the worker profile."""
+    """워커 프로필을 점유한 채 남아 있는 Chrome 프로세스를 정리한다."""
     if platform.system() != "Windows":
         return
 

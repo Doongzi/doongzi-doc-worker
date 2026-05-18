@@ -1,4 +1,4 @@
-"""발급 worker용 알림 생성 및 Redis pub/sub 발행 헬퍼."""
+"""발급 워커용 알림 생성 및 레디스 발행 헬퍼."""
 import asyncio
 import json
 import logging
@@ -92,7 +92,7 @@ async def _create_and_publish_async(
                 )
                 return
 
-            # Skip hidden automatic issuance tasks until the user explicitly requests them.
+            # 사용자가 명시적으로 요청하기 전까지 숨김 자동 발급 작업은 알림을 보내지 않는다.
             if issuance_task.visible_to_user_at is None:
                 logger.info(
                     "Notification skipped: task not visible to user. issuance_task_id=%s, status=%s",

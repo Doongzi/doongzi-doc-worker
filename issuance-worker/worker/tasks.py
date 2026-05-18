@@ -715,7 +715,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
 
         try:
             try:
-                pdf_path = bot.run(address, address_detail=address_detail)
+                issue_result = bot.run(address, address_detail=address_detail)
             except Exception:
                 logger.exception(
                     "Ledger issuance automation failed: issuance_task_id=%s",
@@ -727,9 +727,9 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
-            if not pdf_path:
+            if not issue_result:
                 logger.error(
-                    "Ledger issuance failed with empty pdf_path: issuance_task_id=%s",
+                    "Ledger issuance failed with empty result: issuance_task_id=%s",
                     issuance_task_id,
                 )
                 await _mark_failure(
@@ -738,6 +738,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
+            pdf_path = issue_result.pdf_path
             s3_key = build_s3_key(nest_uuid, "ledger", bot.timestamp)
             try:
                 upload_file(pdf_path, s3_key)

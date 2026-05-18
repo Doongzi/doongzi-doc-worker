@@ -27,6 +27,7 @@ import re
 import shutil
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from selenium import webdriver
 from selenium.common.exceptions import (
@@ -46,6 +47,17 @@ from webdriver_manager.chrome import ChromeDriverManager
 # 이관 출처: doongzi-backend/app/domains/checklist/utils/building_ledger/building_ledger_issuance.py
 # 원본 import: from app.core.config import get_settings
 from worker.config import get_settings
+
+
+@dataclass(frozen=True)
+class LedgerIssueResult:
+    pdf_path: str
+    ledger_type: str | None
+    selected_tab_name: str | None
+    selected_reason: str
+    selected_row_text: str | None = None
+    fallback_from: str | None = None
+    fallback_reason: str | None = None
 
 
 class BuildingLedgerBot:
@@ -77,6 +89,14 @@ class BuildingLedgerBot:
         "총괄표제부",
         "임대형기숙사",
     )
+    LEDGER_TYPE_BY_TAB_NAME = {
+        LEDGER_TAB_EXCLUSIVE: "EXCLUSIVE",
+        "표제부": "TITLE",
+        "일반건축물": "GENERAL",
+        "다가구": "MULTI_FAMILY",
+        "총괄표제부": "SUMMARY_TITLE",
+        "임대형기숙사": "DORMITORY",
+    }
 
     def __init__(self, headless: bool = True, pdf_dir: str | None = None) -> None:
         """봇을 초기화한다.
@@ -97,6 +117,7 @@ class BuildingLedgerBot:
             - 현재 코드 스냅샷을 세션 디렉토리에 복사한다.
         """
         self.pdf_path: str | None = None
+        self._reset_selection_state()
         self.pdf_dir = (
             os.path.abspath(pdf_dir)
             if pdf_dir
@@ -164,6 +185,32 @@ class BuildingLedgerBot:
         )
         self.driver = webdriver.Chrome(service=service, options=options)
         self.wait = WebDriverWait(self.driver, 20)
+
+    def _reset_selection_state(self) -> None:
+        self.selected_tab_name: str | None = None
+        self.selected_reason: str | None = None
+        self.selected_row_text: str | None = None
+        self.selected_ledger_type: str | None = None
+        self.fallback_from: str | None = None
+        self.fallback_reason: str | None = None
+
+    def _ledger_type_for_tab_name(self, tab_name: str | None) -> str | None:
+        if tab_name is None:
+            return None
+        return self.LEDGER_TYPE_BY_TAB_NAME.get(tab_name)
+
+    def _record_ledger_selection(
+        self,
+        tab: dict[str, object],
+        *,
+        reason: str,
+    ) -> None:
+        tab_name = str(tab.get("name") or "")
+        self.selected_tab_name = tab_name or None
+        self.selected_reason = reason
+        self.selected_ledger_type = self._ledger_type_for_tab_name(
+            self.selected_tab_name
+        )
 
     def save_screenshot(self, step_name: str) -> None:
         """현재 페이지 스크린샷(PNG)을 저장한다.
@@ -295,6 +342,7 @@ class BuildingLedgerBot:
         if not isinstance(element, WebElement):
             raise RuntimeError("Ledger tab element is not a WebElement")
 
+        self._record_ledger_selection(tab, reason=reason)
         self.driver.execute_script(
             "arguments[0].scrollIntoView({block:'center'});", element
         )
@@ -590,7 +638,9 @@ class BuildingLedgerBot:
         self.save_screenshot(f"step{step_num}_{step_name}")
         return True
 
-    def run(self, address: str, address_detail: str | None = None) -> str | None:
+    def run(
+        self, address: str, address_detail: str | None = None
+    ) -> LedgerIssueResult | None:
         """세움터에서 건축물대장를 발급하고 PDF 경로를 반환한다.
 
         Input:
@@ -607,6 +657,8 @@ class BuildingLedgerBot:
             - 각 단계 실패 시 즉시 None을 반환한다.
             - 다운로드 경로는 self.pdf_dir (기본값: ~/Downloads).
         """
+        self.pdf_path = None
+        self._reset_selection_state()
         self.logger.info(
             "===== 건축물대장 발급 시작 - 주소: %s, 상세주소: %s =====",
             address,
@@ -975,6 +1027,7 @@ class BuildingLedgerBot:
                     target_address_detail
                 )
                 if exclusive_row_selected:
+                    self.selected_reason = "exclusive_exact_match"
                     self.save_screenshot("mid_step9_exclusive_row_selected")
                 else:
                     tabs = self._collect_ledger_tabs()
@@ -1218,7 +1271,17 @@ class BuildingLedgerBot:
             return None
 
         self.logger.info("===== 건축물대장 발급 완료 =====")
-        return self.pdf_path
+        if not self.pdf_path:
+            return None
+        return LedgerIssueResult(
+            pdf_path=self.pdf_path,
+            ledger_type=self.selected_ledger_type,
+            selected_tab_name=self.selected_tab_name,
+            selected_reason=self.selected_reason or "unknown",
+            selected_row_text=self.selected_row_text,
+            fallback_from=self.fallback_from,
+            fallback_reason=self.fallback_reason,
+        )
 
     def quit(self) -> None:
         """브라우저를 종료한다.

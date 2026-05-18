@@ -166,7 +166,7 @@ class BuildingLedgerBot:
         self.wait = WebDriverWait(self.driver, 20)
 
     def save_screenshot(self, step_name: str) -> None:
-        """현재 페이지 스크린샷(PNG)과 HTML을 저장한다.
+        """현재 페이지 스크린샷(PNG)을 저장한다.
 
         Input:
             step_name (str): 파일명에 사용할 단계 이름
@@ -178,12 +178,11 @@ class BuildingLedgerBot:
             없음
 
         Description:
-            - {session_dir}/{step_name}.png, {session_dir}/{step_name}.html로 저장한다.
+            - {session_dir}/{step_name}.png로 저장한다.
+            - 민감 입력값 노출을 막기 위해 HTML page_source는 저장하지 않는다.
         """
         base = os.path.join(self.session_dir, step_name)
         self.driver.save_screenshot(f"{base}.png")
-        with open(f"{base}.html", "w", encoding="utf-8") as f:
-            f.write(self.driver.page_source)
         self.logger.info("스크린샷 저장: %s", step_name)
 
     @staticmethod

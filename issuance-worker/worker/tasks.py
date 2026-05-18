@@ -12,6 +12,7 @@ import logging
 import tempfile
 import time
 import uuid
+from datetime import datetime, timezone
 
 from celery import Task, shared_task
 from sqlalchemy import select
@@ -198,6 +199,7 @@ async def _save_success(
         issuance_task = result.scalar_one()
         issuance_task.status = TaskStatusEnum.SUCCESS
         issuance_task.file_id = file_record.id
+        issuance_task.issued_at = datetime.now(timezone.utc)
 
         await session.commit()
 

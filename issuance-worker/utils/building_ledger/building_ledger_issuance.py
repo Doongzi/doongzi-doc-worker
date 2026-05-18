@@ -255,12 +255,14 @@ class BuildingLedgerBot:
         return base_address
 
     @staticmethod
-    def _normalize_ho(value: str | None) -> str | None:
+    def _canonicalize_ho_for_match(value: str | None) -> str | None:
         if not value:
             return None
         normalized = re.sub(r"\s+", "", value).upper()
         normalized = re.sub(r"^(제)", "", normalized)
         normalized = re.sub(r"(호)$", "", normalized)
+        # 세움터 row 비교 전용 canonical 값이다. 저장값이나 등기부 검색어로 쓰지 않는다.
+        normalized = re.sub(r"^(지하|비|B)(?=\d)", "B", normalized)
 
         if normalized.isdigit():
             return str(int(normalized))
@@ -277,13 +279,20 @@ class BuildingLedgerBot:
             return None
 
         detail = address_detail.strip().upper()
+        basement_ho_match = re.search(
+            r"(?:^|[^A-Z가-힣0-9])(?:제\s*)?(지하|비|B)\s*(\d{1,5})\s*호",
+            detail,
+        )
+        if basement_ho_match:
+            return f"B{int(basement_ho_match.group(2))}"
+
         ho_candidates = re.findall(
             r"(?:^|[^A-Z가-힣0-9])(?:제\s*)?"
             r"([A-Z가-힣]?\s*\d{1,5}[A-Z가-힣]?)\s*호",
             detail,
         )
         if ho_candidates:
-            return cls._normalize_ho(ho_candidates[-1])
+            return cls._canonicalize_ho_for_match(ho_candidates[-1])
 
         detail_without_floor = re.sub(
             r"(?:지하|B)?\s*(?:제\s*)?\d+\s*층",
@@ -292,7 +301,7 @@ class BuildingLedgerBot:
         )
         number_candidates = re.findall(r"[A-Z가-힣]?\s*\d{1,5}[A-Z가-힣]?", detail_without_floor)
         if number_candidates:
-            return cls._normalize_ho(number_candidates[-1])
+            return cls._canonicalize_ho_for_match(number_candidates[-1])
         return None
 
     @staticmethod
@@ -436,7 +445,7 @@ class BuildingLedgerBot:
         ho_matches = [
             candidate
             for candidate in candidates_by_index.values()
-            if self._normalize_ho(candidate.ho_text) == target_ho
+            if self._canonicalize_ho_for_match(candidate.ho_text) == target_ho
         ]
         if not ho_matches:
             return None, None
@@ -464,6 +473,7 @@ class BuildingLedgerBot:
                 target_ho,
                 len(ho_matches),
             )
+            return None, None
 
         if len(ho_matches) == 1:
             return ho_matches[0], "exclusive_ho_exact_match"
@@ -504,7 +514,7 @@ class BuildingLedgerBot:
             rendered_hos = [
                 normalized_ho
                 for candidate in candidates_by_index.values()
-                if (normalized_ho := self._normalize_ho(candidate.ho_text))
+                if (normalized_ho := self._canonicalize_ho_for_match(candidate.ho_text))
             ]
             scroll_top = int(
                 self.driver.execute_script(
@@ -588,7 +598,7 @@ class BuildingLedgerBot:
                     ho_text = row.find_element(By.CSS_SELECTOR, ".ag-cell[col-id='hoNm']").text
                 except NoSuchElementException:
                     continue
-                if self._normalize_ho(ho_text) != target_ho:
+                if self._canonicalize_ho_for_match(ho_text) != target_ho:
                     continue
 
                 checkbox = row.find_element(

@@ -22,6 +22,7 @@ class LedgerTypeEnum(KoreanEnum):
     TITLE = ("TITLE", "표제부")
     GENERAL = ("GENERAL", "일반건축물")
     MULTI_FAMILY = ("MULTI_FAMILY", "다가구")
+    SUMMARY_TITLE = ("SUMMARY_TITLE", "총괄표제부")
     DORMITORY = ("DORMITORY", "임대형기숙사")
 
 

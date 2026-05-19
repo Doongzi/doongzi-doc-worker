@@ -1,4 +1,4 @@
-"""발급 worker용 알림 생성 및 Redis pub/sub 발행 헬퍼."""
+"""발급 worker용 알림 생성 및 Redis pub/sub publish 헬퍼."""
 import asyncio
 import json
 import logging
@@ -58,6 +58,22 @@ def _publish_notification(user_id: uuid.UUID, payload: dict) -> None:
                 logger.exception("Redis client close failed: user_id=%s", user_id)
 
 
+def _build_issuance_payload(issuance_task: IssuanceTask) -> dict:
+    return {
+        "task_id": str(issuance_task.id),
+        "document_type": issuance_task.document_type,
+        "status": issuance_task.status,
+        "error_code": issuance_task.error_code,
+        "source_status_id": (
+            str(issuance_task.source_status_id)
+            if issuance_task.source_status_id is not None
+            else None
+        ),
+        "source_item_key": issuance_task.source_item_key,
+        "change_status": issuance_task.change_status,
+    }
+
+
 async def _create_and_publish_async(
     issuance_task_id: uuid.UUID,
     status: TaskStatusEnum,
@@ -76,7 +92,7 @@ async def _create_and_publish_async(
                 )
                 return
 
-            # Skip hidden automatic issuance tasks until the user explicitly requests them.
+            # visible_to_user_at이 찍히기 전 자동 발급 task는 알림을 보내지 않는다.
             if issuance_task.visible_to_user_at is None:
                 logger.info(
                     "Notification skipped: task not visible to user. issuance_task_id=%s, status=%s",
@@ -126,6 +142,7 @@ async def _create_and_publish_async(
             "message": notification.message,
             "is_read": notification.is_read,
             "created_at": notification.created_at.isoformat(),
+            "issuance": _build_issuance_payload(issuance_task),
         }
         _publish_notification(nest.user_id, payload)
 

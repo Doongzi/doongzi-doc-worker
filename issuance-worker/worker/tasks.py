@@ -37,7 +37,9 @@ from utils.violation_detector import detect_violation_from_pdf
 from worker.models.analysis import File
 from worker.models.enums import (
     DocumentTypeEnum,
+    FileRoleEnum,
     IssuanceErrorCodeEnum,
+    LedgerTypeEnum,
     OcrErrorCodeEnum,
     TaskStatusEnum,
 )
@@ -68,6 +70,18 @@ def _parse_task_id(task_id: str | uuid.UUID) -> uuid.UUID:
         return task_id
 
     return uuid.UUID(task_id)
+
+
+def _to_ledger_type(value: str | None) -> LedgerTypeEnum | None:
+    if value is None:
+        logger.warning("Ledger issuance result has no ledger_type")
+        return None
+
+    try:
+        return LedgerTypeEnum(value)
+    except ValueError:
+        logger.warning("Unknown ledger_type from ledger issuance result: %s", value)
+        return None
 
 
 class ClassifiedIssuanceTaskError(Exception):
@@ -126,6 +140,8 @@ async def _save_success(
     nest_id: uuid.UUID,
     doc_type: DocumentTypeEnum,
     s3_key: str,
+    ledger_type: LedgerTypeEnum | None = None,
+    file_role: FileRoleEnum = FileRoleEnum.PRIMARY,
 ) -> uuid.UUID:
     """
     Input:
@@ -133,6 +149,8 @@ async def _save_success(
         - nest_id (uuid.UUID): 발급 파일이 연결될 Nest ID
         - doc_type (DocumentTypeEnum): 저장할 문서 유형
         - s3_key (str): 업로드 완료된 S3 객체 키
+        - ledger_type (LedgerTypeEnum | None): 건축물대장 세부 유형
+        - file_role (FileRoleEnum): 사용자 제공/내부 분석 파일 구분
 
     Output:
         - uuid.UUID: 생성 또는 갱신된 File 레코드의 ID
@@ -144,6 +162,9 @@ async def _save_success(
         - File 레코드를 생성한 뒤 IssuanceTask 상태를 SUCCESS로 변경합니다.
         - 생성된 File ID를 IssuanceTask.file_id에 연결합니다.
     """
+    if doc_type != DocumentTypeEnum.LEDGER:
+        ledger_type = None
+
     session_factory = get_session_factory()
     async with session_factory() as session:
         if doc_type == DocumentTypeEnum.LEDGER:
@@ -154,6 +175,7 @@ async def _save_success(
                     File.nest_id == nest_id,
                     File.document_type == DocumentTypeEnum.LEDGER,
                     File.s3_url.is_(None),
+                    File.file_role == FileRoleEnum.PRIMARY,
                 )
                 .order_by(File.created_at.desc())
                 .limit(1)
@@ -161,9 +183,15 @@ async def _save_success(
             file_record = existing_result.scalar_one_or_none()
             if file_record:
                 file_record.s3_url = s3_key
+                file_record.ledger_type = ledger_type
+                file_record.file_role = file_role
             else:
                 file_record = File(
-                    nest_id=nest_id, document_type=doc_type, s3_url=s3_key
+                    nest_id=nest_id,
+                    document_type=doc_type,
+                    ledger_type=ledger_type,
+                    file_role=file_role,
+                    s3_url=s3_key,
                 )
                 session.add(file_record)
                 await session.flush()
@@ -171,6 +199,8 @@ async def _save_success(
             file_record = File(
                 nest_id=nest_id,
                 document_type=doc_type,
+                ledger_type=ledger_type,
+                file_role=file_role,
                 s3_url=s3_key,
             )
             session.add(file_record)
@@ -678,7 +708,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
     if processing_context is None:
         return
 
-    address_road, _address_detail, nest_uuid = processing_context
+    address_road, address_detail, nest_uuid = processing_context
     # 건축물대장은 건물 단위 → 도로명 주소만 사용
     address = address_road
 
@@ -698,7 +728,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
 
         try:
             try:
-                pdf_path = bot.run(address)
+                issue_result = bot.run(address, address_detail=address_detail)
             except Exception:
                 logger.exception(
                     "Ledger issuance automation failed: issuance_task_id=%s",
@@ -710,9 +740,9 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
-            if not pdf_path:
+            if not issue_result:
                 logger.error(
-                    "Ledger issuance failed with empty pdf_path: issuance_task_id=%s",
+                    "Ledger issuance failed with empty result: issuance_task_id=%s",
                     issuance_task_id,
                 )
                 await _mark_failure(
@@ -721,6 +751,8 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 await create_and_publish_notification(issuance_task_id, TaskStatusEnum.FAILED)
                 return
 
+            pdf_path = issue_result.pdf_path
+            ledger_type = _to_ledger_type(issue_result.ledger_type)
             s3_key = build_s3_key(nest_uuid, "ledger", bot.timestamp)
             try:
                 upload_file(pdf_path, s3_key)
@@ -742,6 +774,8 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                     nest_uuid,
                     DocumentTypeEnum.LEDGER,
                     s3_key,
+                    ledger_type=ledger_type,
+                    file_role=FileRoleEnum.PRIMARY,
                 )
             except Exception:
                 logger.exception(
@@ -754,9 +788,13 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 return
 
             logger.info(
-                "Ledger issuance succeeded: issuance_task_id=%s, s3_key=%s",
+                "Ledger issuance succeeded: issuance_task_id=%s, s3_key=%s, "
+                "ledger_type=%s, selected_tab=%s, selected_reason=%s",
                 issuance_task_id,
                 s3_key,
+                ledger_type,
+                issue_result.selected_tab_name,
+                issue_result.selected_reason,
             )
 
             try:

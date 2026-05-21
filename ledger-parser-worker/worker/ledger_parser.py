@@ -106,6 +106,7 @@ def parse_building_ledger_pdf(
             "table_count": table_count,
             "warnings": warnings,
             "missing_expected_sections": _missing_sections(facts),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
         },
     }
 

@@ -311,6 +311,7 @@ def _ledger_parse_marker_payload(
     parse_quality: dict[str, Any] = {
         "status": status,
         "warnings": warnings or [],
+        "updated_at": datetime.now(timezone.utc).isoformat(),
     }
     if error_code is not None:
         parse_quality["error_code"] = error_code

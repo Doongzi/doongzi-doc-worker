@@ -1,9 +1,12 @@
 import logging
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from worker.celery_app import celery_app
+from worker.config import settings
 from worker.db import (
+    update_file_parse_pending,
     update_file_parse_failed,
     update_file_parse_result,
     update_nest_violation_if_latest,
@@ -33,6 +36,31 @@ def _failed_payload(
             "status": "FAILED",
             "warnings": [error_code],
             "error_code": error_code,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        },
+    }
+
+
+def _processing_payload(
+    *,
+    ledger_type: str | None,
+    file_id: str,
+    celery_task_id: str | None,
+) -> dict:
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "document": {
+            "document_type": "LEDGER",
+            "ledger_type": ledger_type,
+            "detected_ledger_type": None,
+            "source_file_id": file_id,
+        },
+        "parse_quality": {
+            "status": "PROCESSING",
+            "warnings": [],
+            "worker_id": settings.WORKER_ID,
+            "celery_task_id": celery_task_id,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
         },
     }
 
@@ -72,6 +100,18 @@ def parse_building_ledger_pdf_task(
     error_code = None
 
     try:
+        try:
+            update_file_parse_pending(
+                file_id,
+                _processing_payload(
+                    ledger_type=ledger_type,
+                    file_id=file_id,
+                    celery_task_id=celery_task_id,
+                ),
+            )
+        except Exception:
+            logger.exception("ledger processing marker update failed: file_id=%s", file_id)
+
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
             tmp_path = tmp.name
 

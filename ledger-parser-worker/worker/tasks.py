@@ -13,6 +13,7 @@ from worker.s3 import download_pdf
 from worker.violation_detector import detect_violation_from_pdf
 
 logger = logging.getLogger("ledger_parser.tasks")
+VIOLATION_DETECT_FAILED = "VIOLATION_DETECT_FAILED"
 
 
 def _failed_payload(
@@ -34,6 +35,13 @@ def _failed_payload(
             "error_code": error_code,
         },
     }
+
+
+def _append_parse_warning(payload: dict, warning: str) -> None:
+    parse_quality = payload.setdefault("parse_quality", {})
+    warnings = parse_quality.setdefault("warnings", [])
+    if isinstance(warnings, list) and warning not in warnings:
+        warnings.append(warning)
 
 
 @celery_app.task(
@@ -74,19 +82,13 @@ def parse_building_ledger_pdf_task(
             raise
 
         try:
-            violation = detect_violation_from_pdf(tmp_path)
-        except Exception:
-            error_code = "VIOLATION_DETECT_FAILED"
-            raise
-
-        try:
             payload = parse_building_ledger_pdf(
                 pdf_path=tmp_path,
                 file_id=file_id,
                 ledger_type=ledger_type,
                 address_road=address_road,
                 address_detail=address_detail,
-                violation=violation,
+                violation=None,
             )
         except LedgerParseError as exc:
             error_code = exc.error_code
@@ -95,12 +97,33 @@ def parse_building_ledger_pdf_task(
             error_code = "PDFPLUMBER_PARSE_FAILED"
             raise
 
+        violation = None
+        try:
+            violation = detect_violation_from_pdf(tmp_path)
+            payload["signals"]["violation"] = {
+                "is_violation": violation,
+                "source": "detect_violation_from_pdf",
+                "source_file_id": file_id,
+            }
+        except Exception:
+            logger.exception("ledger violation detect failed: file_id=%s", file_id)
+            _append_parse_warning(payload, VIOLATION_DETECT_FAILED)
+
         try:
             update_file_parse_result(file_id, payload)
-            update_nest_violation_if_latest(nest_id, file_id, violation)
         except Exception:
             error_code = "SAVE_FAILED"
             raise
+
+        if violation is not None:
+            try:
+                update_nest_violation_if_latest(nest_id, file_id, violation)
+            except Exception:
+                logger.exception(
+                    "nest violation update failed: nest_id=%s, file_id=%s",
+                    nest_id,
+                    file_id,
+                )
 
         logger.info("ledger parse task completed: file_id=%s", file_id)
 

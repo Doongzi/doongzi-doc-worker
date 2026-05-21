@@ -1,10 +1,11 @@
 # [가짜 타겟 선언]
 # 폴더에 동명의 파일이 생겨도 명령어(make clause-up)가 실행되도록 보장
-.PHONY: clause-up clause-down clause-logs \
-        ocr-up ocr-down ocr-logs \
-        ledger-up ledger-down ledger-logs \
+.PHONY: help \
+        clause-up clause-down clause-logs clause-ps \
+        ocr-up ocr-down ocr-logs ocr-ps \
+        ledger-up ledger-down ledger-logs ledger-ps \
         issuance-run issuance-install issuance-clean \
-        up-all down-all
+        up-all down-all ps-all
 
 # ※ clause / ocr / ledger 워커는 각 서브디렉터리 Makefile로 dispatch하고,
 #   issuance 워커는 인터넷등기소·세움터 브라우저 자동화 때문에 Windows 네이티브로 foreground 실행한다.
@@ -16,6 +17,20 @@
 
 # 실행 환경 (local|dev|prod)
 ENV ?= local
+
+help:
+	@echo "Usage: make <target> [ENV=local|dev|prod]"
+	@echo ""
+	@echo "Container workers:"
+	@echo "  clause-up     clause-down     clause-logs     clause-ps"
+	@echo "  ocr-up        ocr-down        ocr-logs        ocr-ps"
+	@echo "  ledger-up     ledger-down     ledger-logs     ledger-ps"
+	@echo ""
+	@echo "Windows native worker:"
+	@echo "  issuance-install    issuance-run    issuance-clean"
+	@echo ""
+	@echo "Bulk controls (issuance excluded):"
+	@echo "  up-all        down-all        ps-all"
 
 # ---------------------------------------------
 # 1. Clause Worker (컨테이너, GPU)
@@ -29,6 +44,9 @@ clause-down:
 clause-logs:
 	$(MAKE) -C clause-worker logs ENV=$(ENV)
 
+clause-ps:
+	$(MAKE) -C clause-worker ps ENV=$(ENV)
+
 # ---------------------------------------------
 # 2. OCR Worker (컨테이너, GPU)
 # ---------------------------------------------
@@ -41,6 +59,9 @@ ocr-down:
 ocr-logs:
 	$(MAKE) -C ocr-worker logs ENV=$(ENV)
 
+ocr-ps:
+	$(MAKE) -C ocr-worker ps ENV=$(ENV)
+
 # ---------------------------------------------
 # 3. Ledger Parser Worker (컨테이너, CPU)
 # ---------------------------------------------
@@ -52,6 +73,9 @@ ledger-down:
 
 ledger-logs:
 	$(MAKE) -C ledger-parser-worker logs ENV=$(ENV)
+
+ledger-ps:
+	$(MAKE) -C ledger-parser-worker ps ENV=$(ENV)
 
 # ---------------------------------------------
 # 4. Issuance Worker (Windows 네이티브, 정부24 자동화)
@@ -75,3 +99,5 @@ issuance-clean:
 up-all: clause-up ocr-up ledger-up
 
 down-all: clause-down ocr-down ledger-down
+
+ps-all: clause-ps ocr-ps ledger-ps

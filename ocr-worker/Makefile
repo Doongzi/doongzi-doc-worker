@@ -1,4 +1,4 @@
-.PHONY: up down logs
+.PHONY: up down logs ps
 
 ENV ?= local
 
@@ -11,3 +11,6 @@ down:
 
 logs:
 	ENV_FILE=.env.$(ENV) docker compose -p ocr-$(ENV) -f docker-compose.yml logs -f
+
+ps:
+	ENV_FILE=.env.$(ENV) docker compose -p ocr-$(ENV) -f docker-compose.yml ps

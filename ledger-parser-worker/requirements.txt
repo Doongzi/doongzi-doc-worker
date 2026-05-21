@@ -1,0 +1,7 @@
+pdfplumber==0.11.9
+
+# Worker
+celery==5.4.0
+redis==5.2.1
+boto3==1.42.97
+psycopg2-binary==2.9.12

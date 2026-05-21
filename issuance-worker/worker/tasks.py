@@ -13,6 +13,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
+from typing import Any
 
 from celery import Task, shared_task
 from sqlalchemy import select
@@ -33,7 +34,6 @@ from utils.automatic_issuance.registry_issuance import (
 from utils.building_ledger.building_ledger_issuance import (
     BuildingLedgerBot,
 )
-from utils.violation_detector import detect_violation_from_pdf
 from worker.models.analysis import File
 from worker.models.enums import (
     DocumentTypeEnum,
@@ -50,6 +50,9 @@ from worker.models.ocr import OcrTask
 logger = logging.getLogger("issuance.tasks")
 REGISTRY_MAIN_PAGE_MAX_ATTEMPTS = 3
 REGISTRY_MAIN_PAGE_RETRY_DELAY_SECONDS = 2
+LEDGER_PARSE_TASK_NAME = "ledger.parse_building_ledger_pdf"
+LEDGER_SCHEMA_VERSION = "building_ledger.v1"
+LEDGER_PARSE_DISPATCH_FAILED = "LEDGER_PARSE_DISPATCH_FAILED"
 
 
 def _parse_task_id(task_id: str | uuid.UUID) -> uuid.UUID:
@@ -293,40 +296,116 @@ async def _mark_ocr_task_dispatch_failed(ocr_task_id: uuid.UUID) -> None:
     )
 
 
-async def _update_nest_violation_status(nest_id: uuid.UUID, is_violation: bool) -> None:
-    """
-    Input:
-        - nest_id (uuid.UUID): 위반건축물 여부를 갱신할 Nest ID
-        - is_violation (bool): 위반건축물 감지 결과
+def _ledger_type_value(ledger_type: LedgerTypeEnum | None) -> str | None:
+    return ledger_type.value if ledger_type is not None else None
 
-    Output:
-        - None
 
-    Exception:
-        - 없음
+def _ledger_parse_marker_payload(
+    *,
+    file_id: uuid.UUID,
+    ledger_type: LedgerTypeEnum | None,
+    status: str,
+    warnings: list[str] | None = None,
+    error_code: str | None = None,
+) -> dict[str, Any]:
+    parse_quality: dict[str, Any] = {
+        "status": status,
+        "warnings": warnings or [],
+    }
+    if error_code is not None:
+        parse_quality["error_code"] = error_code
 
-    Description:
-        - 건축물대장 PDF 감지 결과를 Nest의 is_violation_building 필드에 반영합니다.
-        - Nest가 존재하지 않으면 경고 로그만 남기고 종료합니다.
-    """
+    return {
+        "schema_version": LEDGER_SCHEMA_VERSION,
+        "document": {
+            "document_type": DocumentTypeEnum.LEDGER.value,
+            "ledger_type": _ledger_type_value(ledger_type),
+            "detected_ledger_type": None,
+            "source_file_id": str(file_id),
+        },
+        "parse_quality": parse_quality,
+    }
+
+
+async def _update_file_parse_marker(file_id: uuid.UUID, payload: dict[str, Any]) -> None:
     session_factory = get_session_factory()
     async with session_factory() as session:
-        result = await session.execute(select(Nest).where(Nest.id == nest_id))
-        nest = result.scalar_one_or_none()
-        if nest is None:
+        result = await session.execute(select(File).where(File.id == file_id))
+        file_record = result.scalar_one_or_none()
+        if file_record is None:
             logger.warning(
-                "Nest not found for violation status update: nest_id=%s",
-                nest_id,
+                "File not found for ledger parse marker update: file_id=%s",
+                file_id,
             )
             return
-        nest.is_violation_building = is_violation
+        file_record.ocr_text = payload
         await session.commit()
 
     logger.info(
-        "Nest violation status updated: nest_id=%s, is_violation=%s",
-        nest_id,
-        is_violation,
+        "Ledger parse marker updated: file_id=%s, status=%s",
+        file_id,
+        payload.get("parse_quality", {}).get("status"),
     )
+
+
+async def _dispatch_ledger_parse_task(
+    *,
+    nest_id: uuid.UUID,
+    file_id: uuid.UUID,
+    s3_key: str,
+    ledger_type: LedgerTypeEnum | None,
+    address_road: str,
+    address_detail: str | None,
+) -> None:
+    pending_payload = _ledger_parse_marker_payload(
+        file_id=file_id,
+        ledger_type=ledger_type,
+        status="PENDING",
+    )
+    try:
+        await _update_file_parse_marker(file_id, pending_payload)
+    except Exception:
+        logger.exception("Ledger parse pending marker update failed: file_id=%s", file_id)
+
+    try:
+        celery_result = celery_app.send_task(
+            LEDGER_PARSE_TASK_NAME,
+            kwargs={
+                "file_id": str(file_id),
+                "s3_key": s3_key,
+                "nest_id": str(nest_id),
+                "ledger_type": _ledger_type_value(ledger_type),
+                "address_road": address_road,
+                "address_detail": address_detail,
+            },
+            queue="ledger_parse",
+        )
+        logger.info(
+            "Ledger parse task queued: file_id=%s, s3_key=%s, celery_task_id=%s",
+            file_id,
+            s3_key,
+            celery_result.id,
+        )
+    except Exception:
+        logger.exception(
+            "Ledger parse task dispatch failed: file_id=%s, s3_key=%s",
+            file_id,
+            s3_key,
+        )
+        failed_payload = _ledger_parse_marker_payload(
+            file_id=file_id,
+            ledger_type=ledger_type,
+            status="FAILED",
+            warnings=[LEDGER_PARSE_DISPATCH_FAILED],
+            error_code=LEDGER_PARSE_DISPATCH_FAILED,
+        )
+        try:
+            await _update_file_parse_marker(file_id, failed_payload)
+        except Exception:
+            logger.exception(
+                "Ledger parse failed marker update failed: file_id=%s",
+                file_id,
+            )
 
 
 async def _save_failure(task_id: uuid.UUID, error_code: IssuanceErrorCodeEnum) -> None:
@@ -769,7 +848,7 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 return
 
             try:
-                await _save_success(
+                file_id = await _save_success(
                     issuance_task_id,
                     nest_uuid,
                     DocumentTypeEnum.LEDGER,
@@ -797,14 +876,14 @@ async def _issue_ledger_task_async(issuance_task_id: uuid.UUID) -> None:
                 issue_result.selected_reason,
             )
 
-            try:
-                is_violation = detect_violation_from_pdf(pdf_path)
-                await _update_nest_violation_status(nest_uuid, is_violation)
-            except Exception:
-                logger.exception(
-                    "Violation detection failed (best-effort): issuance_task_id=%s",
-                    issuance_task_id,
-                )
+            await _dispatch_ledger_parse_task(
+                nest_id=nest_uuid,
+                file_id=file_id,
+                s3_key=s3_key,
+                ledger_type=ledger_type,
+                address_road=address_road,
+                address_detail=address_detail,
+            )
 
             await create_and_publish_notification(issuance_task_id, TaskStatusEnum.SUCCESS)
         finally:

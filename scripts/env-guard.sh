@@ -5,7 +5,7 @@
 # down 시 진행 중 task가 stale로 빠지더라도 sweeper가 회수한다.
 #
 # Usage: env-guard.sh <worker> <env>
-#   worker: clause | ocr
+#   worker: clause | ocr | ledger
 #   env:    local  | dev | prod
 #
 # 동작:

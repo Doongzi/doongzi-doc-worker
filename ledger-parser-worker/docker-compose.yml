@@ -1,0 +1,8 @@
+services:
+  ledger-parser-worker:
+    build: .
+    image: ledger-parser-worker:latest
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-.env.dev}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

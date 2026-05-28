@@ -646,7 +646,9 @@ def convert(merged_dir: Path, document_id: str) -> Dict[str, Any]:
                 for c in cells:
                     if c.canceled:
                         canceled_flag = True
-                    canceled_lines.extend(c.canceled_lines)
+                    canceled_lines.extend(
+                        [{**cl, "text": clean_ocr_text(str(cl.get("text", "")))} for cl in c.canceled_lines]
+                    )
 
                 text_active, text_canceled = split_active_canceled(text_all, canceled_lines)
                 canceled = canceled_flag or bool(text_canceled)

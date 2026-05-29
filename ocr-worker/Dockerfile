@@ -29,7 +29,7 @@ WORKDIR /app
 # 1) PyTorch CUDA 12.6
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir \
-        torch --index-url https://download.pytorch.org/whl/cu126
+        torch==2.11.0 --index-url https://download.pytorch.org/whl/cu126
 
 # 2) PaddlePaddle GPU 3.3.0 (cu126 wheel은 CUDA 12.6~12.x 호환)
 RUN pip install --no-cache-dir \

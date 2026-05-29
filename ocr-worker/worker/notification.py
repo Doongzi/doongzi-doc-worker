@@ -10,6 +10,7 @@ from redis import Redis
 from worker.config import settings
 
 logger = logging.getLogger("ocr.notification")
+MANUAL_UPLOAD_TRIGGER = "MANUAL_UPLOAD"
 
 _SUCCESS_TITLE = "등기부등본 발급 완료"
 _SUCCESS_MSG = "등기부등본이 성공적으로 발급되었습니다."
@@ -33,6 +34,9 @@ def _create_and_publish(file_id: str, status: str) -> None:
     finally:
         conn.close()
 
+    if result is None:
+        return
+
     user_id, nest_id, issuance_task_id, notification_id, title, message, created_at = result
 
     payload = {
@@ -52,7 +56,7 @@ def _create_and_publish(file_id: str, status: str) -> None:
 
 def _insert_notification(
     conn, file_id: str, status: str
-) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID | None, uuid.UUID, str, str, datetime]:
+) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID | None, uuid.UUID, str, str, datetime] | None:
     """file_id로 nest/user를 조회한 뒤 notification 레코드를 INSERT합니다."""
     title = _SUCCESS_TITLE if status == "SUCCESS" else _FAILED_TITLE
     message = _SUCCESS_MSG if status == "SUCCESS" else _FAILED_MSG
@@ -74,11 +78,26 @@ def _insert_notification(
             nest_id, user_id = row
 
             cur.execute(
-                "SELECT id FROM issuance_task WHERE file_id = %s LIMIT 1",
+                """
+                SELECT id, triggered_by
+                  FROM issuance_task
+                 WHERE file_id = %s
+                 ORDER BY created_at DESC
+                 LIMIT 1
+                """,
                 (file_id,),
             )
             task_row = cur.fetchone()
-            issuance_task_id = task_row[0] if task_row else None
+            issuance_task_id = None
+            if task_row:
+                issuance_task_id, triggered_by = task_row
+                if triggered_by == MANUAL_UPLOAD_TRIGGER:
+                    logger.info(
+                        "Notification skipped for manual upload: file_id=%s, issuance_task_id=%s",
+                        file_id,
+                        issuance_task_id,
+                    )
+                    return None
 
             cur.execute(
                 """
